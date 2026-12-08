@@ -11,7 +11,7 @@
   <meta property="og:title" content="EYUF ZONE — Tayyorgarlik Portali">
   <meta property="og:description" content="EYUF suhbatiga tayyorlaning: mutaxassislik va ma'naviyat savollari, javoblar va suhbat simulyatori.">
   <meta property="og:url" content="https://rs1mvcins-maker.github.io/Eyuf-zone/">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231020ff'/%3E%3Ctext x='32' y='42' font-family='Arial' font-weight='700' font-size='28' fill='white' text-anchor='middle'%3EEY%3C/text%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2232%22 fill=%22%231020ff%22/%3E%3Cpath d=%22M14.5 22A20 20 0 0 1 49.5 22%22 fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.45%22 stroke-width=%222.4%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M10 36C15 34.5 19 32.5 22 30.5C19.5 25.5 18 20 18 13C23.5 17.5 27.5 22.5 29.5 27.5C31.5 25.8 33.5 25 36 25.3L40.5 26.6L36.4 28.2C34 32 29 35 23 36.2C18.5 37 14 37 10 36Z%22 fill=%22%23fff%22/%3E%3Cpath d=%22M18 52V47H25V42H32V37H39V32H46V47.5Q46 52 41.5 52Z%22 fill=%22%23fff%22/%3E%3Cpath d=%22M47 9L48.6 14.4L54 16L48.6 17.6L47 23L45.4 17.6L40 16L45.4 14.4Z%22 fill=%22%23ffc21a%22/%3E%3C/svg%3E"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -686,7 +686,7 @@
     .mx-head { position:fixed; top:18px; left:max(4vw,14px); right:max(4vw,14px); z-index:60; display:flex; justify-content:space-between; pointer-events:none; }
     .mx-pill { pointer-events:auto; display:flex; align-items:center; gap:6px; background:rgba(60,60,60,.72); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-radius:999px; padding:7px; color:#fff; text-decoration:none; }
     .mx-brand { padding-right:22px; gap:14px; font-weight:600; font-size:17px; letter-spacing:-.02em; }
-    .mx-logo { width:42px; height:42px; border-radius:12px; background:var(--blue); display:grid; place-items:center; font-weight:800; font-size:15px; }
+    .mx-logo { width:42px; height:42px; display:block; flex:none; } .mx-logo svg { display:block; }
     .mx-ic { width:56px; height:44px; border-radius:999px; display:grid; place-items:center; color:#fff; background:transparent; border:none; cursor:pointer; }
     .mx-ic:hover { background:rgba(255,255,255,.12); }
     .mx-ic.blue { background:var(--blue); } .mx-ic.blue:hover { background:var(--blue2); }
@@ -724,7 +724,7 @@
     .mx-card.big h3 { font-size:clamp(34px,3.4vw,56px); line-height:1.02; }
     .mx-card p { color:#9a9a9a; font-size:17px; line-height:1.5; }
     .mx-icon { width:58px; height:58px; color:#5560ff; margin-top:auto; }
-    .mx-badge span { width:96px; height:96px; border-radius:50%; background:var(--blue); display:grid; place-items:center; font-size:30px; font-weight:800; box-shadow:0 0 60px rgba(16,32,255,.45); }
+    .mx-badge span { width:110px; height:110px; border-radius:50%; background:#fff; display:grid; place-items:center; box-shadow:0 0 60px rgba(16,32,255,.45); } .mx-badge img { width:96px; height:96px; display:block; }
     .mx-bignum b { display:block; font-size:clamp(70px,9vw,150px); letter-spacing:-.06em; line-height:.9; font-weight:600; color:#fff; }
     .mx-bignum span { color:#9a9a9a; font-size:18px; }
 
@@ -959,7 +959,8 @@
       -webkit-mask-image:linear-gradient(160deg,#000 10%,transparent 75%); mask-image:linear-gradient(160deg,#000 10%,transparent 75%); }
     .gz-side > * { position:relative; }
     .gz-brand { display:inline-flex; align-items:center; gap:12px; font-weight:600; font-size:18px; letter-spacing:-.02em; }
-    .gz-logo { width:42px; height:42px; border-radius:12px; background:#fff; color:var(--blue,#1020ff); display:grid; place-items:center; font-weight:800; font-size:15px; }
+    .gz-logo { width:44px; height:44px; border-radius:50%; display:block; flex:none; box-shadow:0 0 0 2px #fff; } .gz-logo svg { display:block; }
+    .gz-emblem { display:block; width:92px; height:92px; margin:0 0 14px; }
     .gz-big { font-size:clamp(34px,4.6vw,64px); line-height:1.02; letter-spacing:-.045em; font-weight:600; max-width:12ch; }
     .gz-big span { color:rgba(255,255,255,.55); }
     .gz-facts { display:flex; gap:28px; flex-wrap:wrap; font-size:14px; color:rgba(255,255,255,.75); }
@@ -1018,12 +1019,13 @@
   </style>
   <div class="gz" id="gz" role="dialog" aria-modal="true" aria-labelledby="gzTitle">
     <aside class="gz-side">
-      <div class="gz-brand"><span class="gz-logo">EY</span>EYUF ZONE</div>
+      <div class="gz-brand"><span class="gz-logo"><svg aria-hidden="true" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#1020ff"/><path d="M14.5 22A20 20 0 0 1 49.5 22" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/><path d="M10 36C15 34.5 19 32.5 22 30.5C19.5 25.5 18 20 18 13C23.5 17.5 27.5 22.5 29.5 27.5C31.5 25.8 33.5 25 36 25.3L40.5 26.6L36.4 28.2C34 32 29 35 23 36.2C18.5 37 14 37 10 36Z" fill="#fff"/><path d="M18 52V47H25V42H32V37H39V32H46V47.5Q46 52 41.5 52Z" fill="#fff"/><path d="M47 9L48.6 14.4L54 16L48.6 17.6L47 23L45.4 17.6L40 16L45.4 14.4Z" fill="#ffc21a"/></svg></span>EYUF ZONE</div>
       <div class="gz-big">Har bir savol muhim. <span>Suhbatga birga tayyorlanamiz.</span></div>
       <div class="gz-facts"><div><b>4 300+</b>savol va javob</div><div><b>48</b>soha va hudud</div><div><b>2 daq</b>simulyator</div></div>
     </aside>
     <main class="gz-main">
       <div class="gz-card loading" id="gzCard">
+        <img class="gz-emblem" src="assets/eyuf-logo.webp" alt="EYUF ZONE logotipi" width="92" height="92">
         <h1 id="gzTitle">Kirish</h1>
         <p>Portal faqat kurs qatnashchilari uchun. Login va parolni kurs administratoridan olasiz.</p>
         <form id="gzForm" novalidate>
@@ -1241,7 +1243,7 @@
 
   <!-- HEADER -->
   <header class="mx-head">
-    <a class="mx-pill mx-brand" href="#top" aria-label="EYUF ZONE bosh sahifa"><span class="mx-logo">EY</span><span>EYUF ZONE</span></a>
+    <a class="mx-pill mx-brand" href="#top" aria-label="EYUF ZONE bosh sahifa"><span class="mx-logo"><svg aria-hidden="true" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#1020ff"/><path d="M14.5 22A20 20 0 0 1 49.5 22" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/><path d="M10 36C15 34.5 19 32.5 22 30.5C19.5 25.5 18 20 18 13C23.5 17.5 27.5 22.5 29.5 27.5C31.5 25.8 33.5 25 36 25.3L40.5 26.6L36.4 28.2C34 32 29 35 23 36.2C18.5 37 14 37 10 36Z" fill="#fff"/><path d="M18 52V47H25V42H32V37H39V32H46V47.5Q46 52 41.5 52Z" fill="#fff"/><path d="M47 9L48.6 14.4L54 16L48.6 17.6L47 23L45.4 17.6L40 16L45.4 14.4Z" fill="#ffc21a"/></svg></span><span>EYUF ZONE</span></a>
     <nav class="mx-pill mx-nav" aria-label="Asosiy menyu">
       <button class="mx-ic blue" onclick="openSim()" aria-label="Simulyatorni ochish" title="2 daqiqalik simulyator"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg></button>
       <a class="mx-ic" href="#baza" aria-label="Savollar bazasi" title="Savollar bazasi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
@@ -1270,7 +1272,7 @@
       <h2 class="mx-statement">Savollarni o'qing, javobni o'rganing va vaqtga qarab gapirishni mashq qiling. <span class="mx-blue">Bitta portalda: birinchi savoldan suhbat kunigacha,</span> hech narsa yo'qolmaydi.</h2>
       <div class="mx-cards">
         <div class="mx-card big">
-          <div class="mx-badge"><span>EY</span></div>
+          <div class="mx-badge"><span><img src="assets/eyuf-logo.webp" alt="EYUF ZONE logotipi" width="96" height="96"></span></div>
           <div class="mx-bignum"><b id="stTotal">4000+</b><span>savol va javob bitta joyda</span></div>
           <h3>Bitta baza. <span class="mx-grey">Birinchi savoldan suhbat kunigacha.</span></h3>
         </div>
