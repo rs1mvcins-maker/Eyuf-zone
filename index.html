@@ -1964,5 +1964,312 @@
   })();
   </script>
   <!-- === /AI YORDAMCHI === -->
+  <!-- === FLASHCARD === -->
+  <style>
+    .fcb { margin-top:34px; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:20px; align-items:center; background:var(--blue,#1020ff); color:#fff;
+      border-radius:28px; padding:22px 24px 22px 28px; position:relative; overflow:hidden; animation:sxUp .7s cubic-bezier(.2,.8,.2,1) .2s both; }
+    .fcb::before { content:""; position:absolute; inset:0; background-image:radial-gradient(rgba(255,255,255,.2) 1.2px, transparent 1.6px); background-size:20px 20px;
+      -webkit-mask-image:linear-gradient(100deg,transparent 35%,#000); mask-image:linear-gradient(100deg,transparent 35%,#000); pointer-events:none; }
+    .fcb > * { position:relative; }
+    .fcb h3 { font-size:24px; letter-spacing:-.03em; font-weight:600; display:flex; align-items:center; gap:10px; }
+    .fcb p { color:rgba(255,255,255,.75); font-size:15px; margin-top:6px; }
+    .fcb-st { display:flex; gap:22px; margin-top:14px; flex-wrap:wrap; }
+    .fcb-st div { font-size:13px; color:rgba(255,255,255,.7); } .fcb-st b { display:block; font-size:24px; color:#fff; letter-spacing:-.03em; font-weight:600; }
+    .fcb-go { height:56px; padding:0 26px; border-radius:999px; border:none; background:#fff; color:var(--blue,#1020ff); font:600 16.5px "Inter Tight",Inter,Arial,sans-serif;
+      cursor:pointer; display:flex; align-items:center; gap:10px; transition:transform .15s; white-space:nowrap; }
+    .fcb-go:hover { transform:translateY(-2px); }
+    .fcb-ic { width:30px; height:30px; border-radius:9px; background:rgba(255,255,255,.16); display:grid; place-items:center; }
+
+    .fc { position:fixed; inset:0; z-index:120; background:#0d0d0d; color:#fff; display:flex; flex-direction:column; font-family:"Inter Tight",Inter,Arial,sans-serif;
+      background-image:radial-gradient(#2a2a2a 1px, transparent 1.2px); background-size:22px 22px; opacity:0; visibility:hidden; transition:opacity .25s, visibility .25s; }
+    .fc.on { opacity:1; visibility:visible; }
+    .fc-top { display:flex; align-items:center; gap:14px; padding:16px max(3vw,14px); }
+    .fc-top .t { min-width:0; } .fc-top b { display:block; font-size:16px; font-weight:600; letter-spacing:-.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .fc-top small { color:#8a8a8a; font-size:13px; }
+    .fc-x { margin-left:auto; flex:none; width:44px; height:44px; border-radius:50%; border:none; background:rgba(255,255,255,.1); color:#fff; font-size:22px; cursor:pointer; }
+    .fc-x:hover { background:rgba(255,255,255,.2); }
+    .fc-bar { height:4px; background:#262626; margin:0 max(3vw,14px); border-radius:4px; overflow:hidden; } .fc-bar i { display:block; height:100%; width:0; background:var(--blue,#1020ff); transition:width .3s; }
+    .fc-body { flex:1; display:grid; place-items:center; padding:18px max(3vw,14px); min-height:0; }
+    .fc-pane { width:min(760px,100%); }
+    /* boshlash va natija */
+    .fc-start h2, .fc-end h2 { font-size:clamp(30px,4vw,48px); letter-spacing:-.045em; font-weight:600; line-height:1.02; }
+    .fc-start > p, .fc-end > p { color:#9a9a9a; font-size:16px; margin:12px 0 26px; line-height:1.5; }
+    .fc-nums { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:26px; }
+    .fc-nums div { background:#1a1a1a; border-radius:18px; padding:14px 16px; font-size:13px; color:#8a8a8a; }
+    .fc-nums b { display:block; font-size:28px; color:#fff; letter-spacing:-.03em; font-weight:600; }
+    .fc-nums .blue b { color:#7d86ff; } .fc-nums .green b { color:#4ade80; } .fc-nums .amber b { color:#fbbf24; } .fc-nums .red b { color:#fb7185; }
+    .fc-opt { margin-bottom:16px; } .fc-opt > span { display:block; font-size:13px; color:#8a8a8a; margin-bottom:8px; font-weight:600; }
+    .fc-seg { display:flex; gap:6px; flex-wrap:wrap; }
+    .fc-seg button { height:40px; padding:0 16px; border-radius:999px; border:1px solid #333; background:none; color:#ddd; font:500 14px "Inter Tight",Inter,Arial,sans-serif; cursor:pointer; }
+    .fc-seg button.on { background:#fff; color:#111; border-color:#fff; }
+    .fc-seg button:disabled { opacity:.35; cursor:default; }
+    .fc-acts { display:flex; gap:10px; flex-wrap:wrap; margin-top:26px; }
+    .fc-btn { height:54px; padding:0 26px; border-radius:999px; border:none; background:var(--blue,#1020ff); color:#fff; font:600 16px "Inter Tight",Inter,Arial,sans-serif; cursor:pointer; display:inline-flex; align-items:center; gap:10px; }
+    .fc-btn:hover { background:var(--blue2,#3341ff); } .fc-btn:disabled { opacity:.4; cursor:default; }
+    .fc-btn.ghost { background:#1f1f1f; } .fc-btn.ghost:hover { background:#2a2a2a; }
+    /* karta */
+    .fc-stage { position:relative; perspective:1600px; touch-action:pan-y; user-select:none; -webkit-user-select:none; }
+    .fc-card { position:relative; height:min(52vh,440px); cursor:pointer; transform-style:preserve-3d; transition:transform .55s cubic-bezier(.2,.8,.2,1); }
+    .fc-card.flip { transform:rotateY(180deg); }
+    .fc-card.drag { transition:none; }
+    .fc-face { position:absolute; inset:0; border-radius:30px; padding:30px 32px; backface-visibility:hidden; -webkit-backface-visibility:hidden; display:flex; flex-direction:column; overflow:hidden; }
+    .fc-front { background:#fff; color:#0d0d0d; }
+    .fc-back { background:#191919; border:1px solid #2c2c2c; transform:rotateY(180deg); }
+    .fc-tag { align-self:flex-start; font-size:12.5px; font-weight:600; padding:5px 12px; border-radius:999px; background:#eef0ff; color:var(--blue,#1020ff); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .fc-back .fc-tag { background:#262626; color:#aaa; }
+    .fc-q { flex:1; display:flex; align-items:center; font-size:clamp(21px,2.6vw,30px); line-height:1.25; letter-spacing:-.025em; font-weight:600; overflow-y:auto; padding:14px 0; }
+    .fc-tap { color:#999; font-size:13.5px; display:flex; align-items:center; gap:8px; }
+    .fc-tap kbd { font:600 11px "Inter Tight",Inter,Arial,sans-serif; border:1px solid #ddd; border-bottom-width:2px; border-radius:6px; padding:2px 6px; color:#666; }
+    .fc-a { flex:1; overflow-y:auto; margin-top:14px; padding-right:6px; font-size:16.5px; line-height:1.6; color:#e8e8e8; white-space:pre-wrap; }
+    .fc-a strong { display:block; color:#7d86ff; font-size:12.5px; text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px; }
+    .fc-a .none { color:#9a9a9a; font-style:italic; }
+    .fc-a::-webkit-scrollbar { width:6px; } .fc-a::-webkit-scrollbar-thumb { background:#333; border-radius:6px; }
+    .fc-hint { position:absolute; top:-14px; font:700 14px "Inter Tight",Inter,Arial,sans-serif; padding:8px 14px; border-radius:999px; opacity:0; pointer-events:none; z-index:2; }
+    .fc-hint.l { left:22px; background:#fb7185; color:#fff; } .fc-hint.r { right:22px; background:#22c55e; color:#fff; }
+    .fc-rate { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:16px; visibility:hidden; opacity:0; transform:translateY(8px); transition:.25s; }
+    .fc-rate.on { visibility:visible; opacity:1; transform:none; }
+    .fc-rate button { height:64px; border-radius:20px; border:1px solid #2c2c2c; background:#171717; color:#fff; font:600 16px "Inter Tight",Inter,Arial,sans-serif; cursor:pointer;
+      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; transition:background .15s, border-color .15s, transform .1s; }
+    .fc-rate button small { font-weight:500; font-size:12px; color:#8a8a8a; }
+    .fc-rate button:active { transform:scale(.97); }
+    .fc-rate .r0:hover { border-color:#fb7185; background:#2a1519; } .fc-rate .r1:hover { border-color:#fbbf24; background:#2a2312; } .fc-rate .r2:hover { border-color:#22c55e; background:#132a1b; }
+    .fc-rate .r0 { color:#fb7185; } .fc-rate .r1 { color:#fbbf24; } .fc-rate .r2 { color:#4ade80; }
+    .fc-flipbtn { width:100%; height:64px; margin-top:16px; border-radius:20px; border:none; background:var(--blue,#1020ff); color:#fff; font:600 16.5px "Inter Tight",Inter,Arial,sans-serif; cursor:pointer; }
+    .fc-flipbtn:hover { background:var(--blue2,#3341ff); }
+    .fc-in { animation:fcIn .35s cubic-bezier(.2,.8,.2,1); }
+    @keyframes fcIn { from { opacity:0; transform:translateY(18px) scale(.98); } }
+    .fc-out-l { animation:fcOutL .28s ease-in forwards; } .fc-out-r { animation:fcOutR .28s ease-in forwards; }
+    @keyframes fcOutL { to { opacity:0; transform:translateX(-120px) rotate(-6deg); } } @keyframes fcOutR { to { opacity:0; transform:translateX(120px) rotate(6deg); } }
+    .fc-keys { text-align:center; color:#666; font-size:12.5px; margin-top:14px; }
+    .fc-res { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+    @media (max-width:640px) {
+      .fcb { grid-template-columns:1fr; padding:20px; } .fcb-go { justify-content:center; }
+      .fc-nums { grid-template-columns:1fr 1fr; } .fc-face { padding:22px 20px; border-radius:24px; } .fc-card { height:min(58vh,480px); }
+      .fc-keys { display:none; } .fc-rate button { height:58px; }
+    }
+    @media (prefers-reduced-motion:reduce) { .fc-card, .fc, .fc-rate { transition:none; } .fc-in, .fc-out-l, .fc-out-r, .fcb { animation:none; } }
+  </style>
+  <div class="fc" id="fc" role="dialog" aria-modal="true" aria-label="Flashcard">
+    <div class="fc-top"><div class="t"><b id="fcTitle"></b><small id="fcSub"></small></div><button class="fc-x" id="fcX" aria-label="Yopish">×</button></div>
+    <div class="fc-bar"><i id="fcBar"></i></div>
+    <div class="fc-body"><div class="fc-pane" id="fcPane"></div></div>
+  </div>
+  <script>
+  document.addEventListener("eyuf:ready", function () {
+    if (typeof DB === "undefined" || !window.EYUF_SYNC) return;
+    const $ = (id) => document.getElementById(id);
+    const DAY = 86400000, INT = [0, 1, 3, 7, 14, 30, 60]; // kunlar: quti -> keyingi takrorlash
+    const MASTER = 4; // shu qutidan boshlab "o'zlashtirilgan"
+    const slug = (k) => String(k).replace(/_/g, "-");
+    const route = () => {
+      const h = decodeURIComponent(location.hash.slice(1));
+      for (const p of ["mut", "man"]) for (const k of Object.keys(DB[p])) if (h === (p === "mut" ? "soha-" : "hudud-") + slug(k)) return { p, k };
+      return null;
+    };
+    const rec = (it) => EYUF_SYNC.get("fc")[qid(it)];
+    function stateOf(it, now) {
+      const r = rec(it);
+      if (!r) return "new";
+      if (r.d <= now) return "due";
+      return r.b >= MASTER ? "master" : "learn";
+    }
+    function counts(qs) {
+      const now = Date.now(), c = { new: 0, due: 0, learn: 0, master: 0 };
+      qs.forEach((it) => c[stateOf(it, now)]++);
+      return c;
+    }
+    const hasAns = (it) => !!(it.a || it.hint);
+
+    // ---------- soha sahifasidagi blok ----------
+    const box = document.createElement("div");
+    box.className = "fcb"; box.id = "fcBox";
+    $("sxCats").before(box);
+    function paintBox() {
+      const r = route(); if (!r) return;
+      const qs = DB[r.p][r.k].questions, c = counts(qs);
+      box.innerHTML = `<div><h3><span class="fcb-ic">🃏</span>Flashcard bilan mashq</h3>
+        <p>Savolni ko'ring, javobni eslang, kartani ochib o'zingizni baholang. Unutayotganingizni tizim o'z vaqtida qaytaradi.</p>
+        <div class="fcb-st"><div><b>${c.due}</b>takrorlash vaqti</div><div><b>${c.new}</b>yangi karta</div><div><b>${c.learn}</b>o'rganilmoqda</div><div><b>${c.master}</b>o'zlashtirilgan</div></div></div>
+        <button class="fcb-go" type="button">${c.due ? "Takrorlashni boshlash" : "Boshlash"} <span aria-hidden="true">→</span></button>`;
+      box.querySelector(".fcb-go").onclick = () => open(r);
+      box.style.animation = "none"; void box.offsetWidth; box.style.animation = "";
+    }
+    addEventListener("hashchange", () => setTimeout(paintBox, 0));
+    paintBox();
+
+    // ---------- flashcard oynasi ----------
+    const fc = $("fc"), pane = $("fcPane");
+    let S = null, marked = false; // joriy sessiya
+    const opt = { scope: "all", size: 20, only: true };
+    function open(r) {
+      const s = DB[r.p][r.k];
+      S = { r, s };
+      $("fcTitle").textContent = s.icon + " " + s.name;
+      opt.only = s.questions.filter(hasAns).length >= 10;
+      opt.scope = (window.CATF && CATF[r.p]) ? "cat" : "all";
+      fc.classList.add("on"); document.documentElement.style.overflow = "hidden";
+      startScreen();
+    }
+    function close() {
+      fc.classList.remove("on"); document.documentElement.style.overflow = "";
+      S = null; EYUF_SYNC.flush && EYUF_SYNC.flush();
+      if (marked) { marked = false; dispatchEvent(new HashChangeEvent("hashchange")); } else paintBox();
+    }
+    $("fcX").onclick = close;
+
+    function pool() {
+      let qs = S.s.questions;
+      const cat = window.CATF && CATF[S.r.p];
+      if (opt.scope === "cat" && cat) qs = qs.filter((it) => (it.cat || "Umumiy") === cat);
+      if (opt.only) qs = qs.filter(hasAns);
+      return qs;
+    }
+    function startScreen() {
+      $("fcBar").style.width = "0"; $("fcSub").textContent = "Mashqni sozlang";
+      const cat = window.CATF && CATF[S.r.p];
+      const qs = pool(), c = counts(qs), ansN = S.s.questions.filter(hasAns).length;
+      const avail = c.due + c.new;
+      pane.innerHTML = `<div class="fc-start fc-in">
+        <h2>${avail ? "Bugungi mashq" : "Hozircha hammasi takrorlangan"}</h2>
+        <p>${avail ? `Avval takrorlash vaqti kelgan kartalar, keyin yangilari beriladi. Javobni ochgach o'zingizni halol baholang: "Bilmadim" bosilgan karta shu mashqda yana chiqadi.`
+          : "Takrorlash vaqti kelgan karta yo'q. Istasangiz, barcha kartalarni aralashtirib yana mashq qilishingiz mumkin."}</p>
+        <div class="fc-nums"><div class="red"><b>${c.due}</b>takrorlash vaqti</div><div class="blue"><b>${c.new}</b>yangi</div><div class="amber"><b>${c.learn}</b>o'rganilmoqda</div><div class="green"><b>${c.master}</b>o'zlashtirilgan</div></div>
+        <div class="fc-opt"><span>Kartalar</span><div class="fc-seg" data-o="scope"><button data-v="all">Butun soha</button><button data-v="cat" ${cat ? "" : "disabled"}>${cat ? "Faqat: " + esc(cat) : "Toifa tanlanmagan"}</button></div></div>
+        <div class="fc-opt"><span>Bir mashqda</span><div class="fc-seg" data-o="size"><button data-v="10">10 ta</button><button data-v="20">20 ta</button><button data-v="50">50 ta</button><button data-v="9999">Hammasi</button></div></div>
+        <div class="fc-opt" ${ansN === S.s.questions.length ? 'hidden' : ''}><span>Javobsiz savollar</span><div class="fc-seg" data-o="only"><button data-v="1">Faqat javobi borlar (${ansN})</button><button data-v="0">Hammasi (${S.s.questions.length})</button></div></div>
+        <div class="fc-acts"><button class="fc-btn" id="fcGo" ${qs.length ? "" : "disabled"}>${avail ? "Boshlash" : "Hammasini aralashtirib mashq"} →</button></div></div>`;
+      pane.querySelectorAll(".fc-seg").forEach((g) => {
+        const key = g.dataset.o, cur = key === "only" ? (opt.only ? "1" : "0") : String(opt[key]);
+        g.querySelectorAll("button").forEach((b) => {
+          b.classList.toggle("on", b.dataset.v === cur);
+          b.onclick = () => { opt[key] = key === "only" ? b.dataset.v === "1" : key === "size" ? +b.dataset.v : b.dataset.v; startScreen(); };
+        });
+      });
+      $("fcGo").onclick = () => begin(!avail);
+      $("fcGo").focus();
+    }
+    const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    function begin(all) {
+      const now = Date.now(), qs = pool();
+      let q;
+      if (all) q = shuffle(qs.slice());
+      else {
+        const due = qs.filter((it) => stateOf(it, now) === "due").sort((a, b) => rec(a).d - rec(b).d);
+        const fresh = qs.filter((it) => stateOf(it, now) === "new");
+        q = due.concat(fresh);
+      }
+      q = q.slice(0, opt.size);
+      Object.assign(S, { q, i: 0, total: q.length, res: { 0: 0, 1: 0, 2: 0 }, good: new Set(), again: new Map() });
+      show();
+    }
+    function ansHtml(it) {
+      if (it.a) return `<strong>Javob</strong>${esc(it.a)}` + (it.hint ? `\n\n<strong>Javob rejasi</strong>${esc(it.hint)}` : "");
+      if (it.hint) return `<strong>Javobda nimalarni yoritish kerak</strong>${esc(it.hint)}`;
+      return `<span class="none">Bu savolga tayyor javob hali yo'q. Javobni ovoz chiqarib ayting (ta'rif, misol, O'zbekiston tajribasi, shaxsiy fikr), keyin o'zingizni baholang.</span>`;
+    }
+    function show() {
+      if (S.i >= S.q.length) return finish();
+      const it = S.q[S.i], done = S.total - (S.q.length - S.i);
+      $("fcBar").style.width = Math.round(done * 100 / Math.max(1, S.total)) + "%";
+      $("fcSub").textContent = `${Math.min(done + 1, S.total)} / ${S.total} karta`;
+      const r = rec(it), st = !r ? "Yangi karta" : r.b >= MASTER ? "O'zlashtirilgan" : "Takrorlash";
+      pane.innerHTML = `<div class="fc-in">
+        <div class="fc-stage"><span class="fc-hint l">Bilmadim</span><span class="fc-hint r">Bildim</span><div class="fc-card" id="fcCard" tabindex="0" aria-label="Kartani aylantirish">
+          <div class="fc-face fc-front"><span class="fc-tag">${esc(it.cat || "Umumiy")} · ${st}</span><div class="fc-q">${esc(it.q)}</div>
+            <div class="fc-tap">Javobni eslang, keyin kartani bosing <kbd>Space</kbd></div></div>
+          <div class="fc-face fc-back"><span class="fc-tag">${esc(it.q.length > 90 ? it.q.slice(0, 90) + "…" : it.q)}</span><div class="fc-a">${ansHtml(it)}</div></div>
+        </div></div>
+        <button class="fc-flipbtn" id="fcFlip">Javobni ko'rish</button>
+        <div class="fc-rate" id="fcRate">
+          <button class="r0" data-r="0">Bilmadim<small>yana chiqadi</small></button>
+          <button class="r1" data-r="1">Qiyin<small>${nextLabel(it, 1)}</small></button>
+          <button class="r2" data-r="2">Bildim<small>${nextLabel(it, 2)}</small></button></div>
+        <div class="fc-keys">Space — aylantirish · 1 / 2 / 3 — baholash · telefonda kartani chapga yoki o'ngga suring</div></div>`;
+      const card = $("fcCard");
+      card.onclick = () => { if (!moved) flip(); };
+      $("fcFlip").onclick = flip;
+      pane.querySelectorAll("[data-r]").forEach((b) => b.onclick = () => rate(+b.dataset.r));
+      swipe(card);
+    }
+    function flip() {
+      const card = $("fcCard"); if (!card) return;
+      if (card.classList.contains("flip")) return;
+      card.classList.add("flip");
+      { $("fcFlip").style.display = "none"; $("fcRate").classList.add("on"); }
+    }
+    function plan(it, r) {
+      const old = rec(it) || { b: 0 }, now = Date.now();
+      if (r === 0) return { b: 0, d: now + 10 * 60000 };
+      if (r === 1) { const b = Math.max(1, old.b); return { b, d: now + Math.max(0.5, INT[b] / 2) * DAY }; }
+      const b = Math.min(INT.length - 1, old.b + 1); return { b, d: now + INT[b] * DAY };
+    }
+    function nextLabel(it, r) {
+      const d = (plan(it, r).d - Date.now()) / DAY;
+      return d < 1 ? Math.round(d * 24) + " soatdan keyin" : Math.round(d) + " kundan keyin";
+    }
+    function rate(r) {
+      const card = $("fcCard"); if (!card || !card.classList.contains("flip") || S.busy) return;
+      const it = S.q[S.i], id = qid(it);
+      EYUF_SYNC.put("fc", id, plan(it, r));
+      S.res[r]++;
+      if (r === 2) S.good.add(it); else S.good.delete(it);
+      if (r === 0) { // shu mashq oxirrog'ida yana chiqadi (ko'pi bilan 2 marta)
+        const n = (S.again.get(id) || 0) + 1; S.again.set(id, n);
+        if (n <= 2) { S.q.splice(Math.min(S.q.length, S.i + 4), 0, it); S.total++; }
+      }
+      S.busy = true;
+      card.parentElement.parentElement.classList.add(r === 0 ? "fc-out-l" : "fc-out-r");
+      setTimeout(() => { S.busy = false; S.i++; show(); }, 260);
+    }
+    let moved = false;
+    function swipe(card) {
+      let x0 = null, dx = 0;
+      const hl = card.parentElement.querySelector(".fc-hint.l"), hr = card.parentElement.querySelector(".fc-hint.r");
+      card.onpointerdown = (e) => { if (!card.classList.contains("flip")) return; x0 = e.clientX; dx = 0; moved = false; card.classList.add("drag"); };
+      card.onpointermove = (e) => {
+        if (x0 === null) return; dx = e.clientX - x0; if (Math.abs(dx) > 8) moved = true;
+        card.style.transform = `rotateY(180deg) translateX(${-dx}px) rotate(${-dx / 30}deg)`;
+        hl.style.opacity = Math.max(0, Math.min(1, -dx / 100)); hr.style.opacity = Math.max(0, Math.min(1, dx / 100));
+      };
+      const end = () => {
+        if (x0 === null) return; x0 = null; card.classList.remove("drag"); card.style.transform = ""; hl.style.opacity = hr.style.opacity = 0;
+        if (dx > 100) rate(2); else if (dx < -100) rate(0);
+        setTimeout(() => moved = false, 0);
+      };
+      card.onpointerup = end; card.onpointercancel = end; card.onpointerleave = end;
+    }
+    function finish() {
+      $("fcBar").style.width = "100%"; $("fcSub").textContent = "Mashq tugadi";
+      const good = [...S.good].filter((it) => !learned[qid(it)]);
+      const c = counts(pool());
+      pane.innerHTML = `<div class="fc-end fc-in">
+        <h2>${S.res[2] >= S.res[0] ? "Zo'r natija! 🎉" : "Yaxshi boshlanish, davom etamiz"}</h2>
+        <p>${S.total} ta karta ko'rildi. Natijangiz akkauntingizda saqlandi, "Bilmadim" va "Qiyin" kartalar o'z vaqtida yana chiqadi.</p>
+        <div class="fc-nums fc-res"><div class="green"><b>${S.res[2]}</b>bildim</div><div class="amber"><b>${S.res[1]}</b>qiyin</div><div class="red"><b>${S.res[0]}</b>bilmadim</div></div>
+        <p style="margin:18px 0 0">Bu sohada: ${c.master} ta o'zlashtirilgan, ${c.due} ta takrorlash kutyapti, ${c.new} ta yangi.</p>
+        <div class="fc-acts">
+          ${good.length ? `<button class="fc-btn" id="fcMark">"Bildim"larni yod olindi deb belgilash (${good.length})</button>` : ""}
+          <button class="fc-btn ${good.length ? "ghost" : ""}" id="fcMore">${c.due + c.new ? "Yana mashq" : "Boshiga qaytish"}</button>
+          <button class="fc-btn ghost" id="fcDone">Yopish</button></div></div>`;
+      if (good.length) $("fcMark").onclick = (e) => {
+        good.forEach((it) => learned[qid(it)] = 1); saveLearned();
+        try { render(S.r.p); } catch (err) {}
+        marked = true;
+        e.target.disabled = true; e.target.textContent = "✓ Belgilandi";
+      };
+      $("fcMore").onclick = startScreen; $("fcDone").onclick = close;
+    }
+    document.addEventListener("keydown", (e) => {
+      if (!fc.classList.contains("on")) return;
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); return close(); }
+      const card = $("fcCard"); if (!card) return;
+      if (e.key === " " || e.key === "Enter") { if (e.target.tagName === "BUTTON") return; e.preventDefault(); flip(); }
+      else if (["1", "2", "3"].includes(e.key)) rate(+e.key - 1);
+      else if (e.key === "ArrowLeft") rate(0); else if (e.key === "ArrowRight") rate(2);
+    }, true);
+  });
+  </script>
+  <!-- === /FLASHCARD === -->
+
 </body>
 </html>

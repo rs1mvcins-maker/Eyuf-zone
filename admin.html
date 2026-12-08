@@ -338,6 +338,8 @@
       const secs = content ? Object.entries(bySec).map(([key, n]) => { const [p, k] = key.split(":"); const s = content[p][k]; return { name: s.icon + " " + s.name, n, all: s.questions.length }; })
         .sort((a, b) => b.n / b.all - a.n / a.all) : [];
       const learned = Object.values(l).filter((v) => v > 0).length;
+      const fcs = Object.values((d.progress && d.progress.data && d.progress.data.fc) || {});
+      const fcLine = fcs.length ? `<p class="muted" style="margin:-4px 0 12px;font-size:13.5px">🃏 Flashcard: ${fcs.length} ta karta mashq qilingan, ${fcs.filter((x) => x.b >= 4).length} tasi o'zlashtirilgan, ${fcs.filter((x) => x.d <= Date.now()).length} tasi takrorlashni kutyapti.</p>` : "";
       drawer.innerHTML = `
         <div class="dh"><div><h2>${esc(u.name || u.login)}</h2><small>@${esc(u.login)} · yaratilgan ${fmt(u.created_at).slice(0, 10)}</small></div><button class="x" data-x>×</button></div>
         <div class="sec"><h3>Holat</h3>
@@ -350,6 +352,7 @@
         </div>
         <div class="sec"><h3>Progress</h3>
           <p style="margin-bottom:10px"><b style="font-size:22px;letter-spacing:-.03em">${learned}</b> <span class="muted">ta savol yod olingan${totalQ ? ` · butun bazaning ${Math.round(learned * 1000 / totalQ) / 10}%` : ""} · oxirgi o'zgarish ${ago(d.progress && d.progress.updated_at, "hozirgina")}</span></p>
+          ${fcLine}
           ${secs.length ? secs.slice(0, 12).map((s) => `<div class="secbar"><span>${esc(s.name)} <span class="muted">${s.n}/${s.all}</span></span><div class="tr"><i style="width:${Math.round(s.n * 100 / s.all)}%"></i></div></div>`).join("") : `<p class="muted">Hali progress yo'q.</p>`}
         </div>
         <div class="sec"><h3>Qurilmalar (${d.devices.length} / ${u.device_limit})${d.devices.length ? `<button class="btn red" data-a="devall">Hammasini o'chirish</button>` : ""}</h3>
