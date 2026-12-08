@@ -1112,7 +1112,7 @@
       const out = { ...a, ...b }, la = (a && a.l) || {}, lb = (b && b.l) || {}, l = { ...la };
       for (const k in lb) if (!l[k] || Math.abs(lb[k]) >= Math.abs(l[k])) l[k] = lb[k];
       out.l = l;
-      for (const key of ["fc", "st", "ow"]) {
+      for (const key of ["fc", "st", "ow", "mc"]) {
         const xa = (a && a[key]) || {}, xb = (b && b[key]) || {}, x = { ...xa };
         for (const k in xb) if (!x[k] || (xb[k] && (xb[k].t || 0) >= (x[k].t || 0))) x[k] = xb[k];
         if (Object.keys(x).length) out[key] = x;
@@ -1409,7 +1409,6 @@
         <button class="sim-sel-btn active" id="simSrc-both" onclick="setSimSource('both')">Aralash</button>
         <button class="sim-sel-btn" id="simSrc-mut" onclick="setSimSource('mut')">Faqat Mutaxassislik</button>
         <button class="sim-sel-btn" id="simSrc-man" onclick="setSimSource('man')">Faqat Ma'naviyat</button>
-        <button class="sim-sel-btn" id="simSrc-all" onclick="setSimSource('all')">Butun baza</button>
       </div>
       <div class="sim-context" id="simContext"></div>
       <div class="sim-card-display" id="simQuestionText">Savol yuklanmoqda...</div>
@@ -1570,7 +1569,6 @@
       const mutS = dbMut[ST.mut.key], manS = dbMan[ST.man.key];
       if (simSource === "mut") return { pool: mutS.questions, ctx: mutS.name };
       if (simSource === "man") return { pool: manS.questions, ctx: manS.name };
-      if (simSource === "all") return { pool: Object.values(DB).flatMap(db => Object.values(db).flatMap(s => s.questions)), ctx: "Butun baza" };
       return { pool: mutS.questions.concat(manS.questions), ctx: `${mutS.name} + ${manS.name}` };
     }
     function nextSimQuestion() {
@@ -2198,6 +2196,33 @@
     @keyframes fcOutL { to { opacity:0; transform:translateX(-120px) rotate(-6deg); } } @keyframes fcOutR { to { opacity:0; transform:translateX(120px) rotate(6deg); } }
     .fc-keys { text-align:center; color:#666; font-size:12.5px; margin-top:14px; }
     .fc-res { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+    /* variantli test */
+    .fcb-btns { display:flex; flex-direction:column; gap:10px; }
+    .fcb-go.alt { background:rgba(255,255,255,.14); color:#fff; box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45); }
+    .fcb-go.alt:hover { background:rgba(255,255,255,.24); }
+    .mq-q { background:#fff; color:#0d0d0d; border-radius:30px; padding:26px 30px; }
+    .mq-q .fc-tag { display:inline-block; margin-bottom:12px; }
+    .mq-s { font-size:clamp(20px,2.4vw,27px); line-height:1.28; letter-spacing:-.022em; font-weight:600; }
+    .mq-src { margin-top:10px; color:#8a8a8a; font-size:13.5px; line-height:1.45; }
+    .mq-opts { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+    .mq-o { min-height:64px; padding:12px 18px; border-radius:20px; border:1.5px solid #2c2c2c; background:#171717; color:#fff; text-align:left; font:600 16px/1.35 "Inter Tight",Inter,Arial,sans-serif; cursor:pointer;
+      display:flex; align-items:center; gap:12px; transition:background .15s, border-color .15s, transform .1s; }
+    .mq-o i { flex:none; width:28px; height:28px; border-radius:9px; background:#262626; color:#aaa; display:grid; place-items:center; font:700 13px "Inter Tight",Inter,Arial,sans-serif; font-style:normal; }
+    .mq-o:hover:not(:disabled) { border-color:#6b74ff; background:#1a1c33; } .mq-o:active:not(:disabled) { transform:scale(.98); }
+    .mq-o:disabled { cursor:default; }
+    .mq-o.ok { border-color:#22c55e; background:#132a1b; } .mq-o.ok i { background:#22c55e; color:#fff; }
+    .mq-o.bad { border-color:#fb7185; background:#2a1519; animation:mqShake .35s; } .mq-o.bad i { background:#fb7185; color:#fff; }
+    .mq-o.dim { opacity:.45; }
+    @keyframes mqShake { 25% { transform:translateX(-6px); } 75% { transform:translateX(6px); } }
+    .mq-fb { margin-top:14px; display:none; gap:12px; align-items:center; flex-wrap:wrap; }
+    .mq-fb.on { display:flex; }
+    .mq-fb .v { font-weight:600; font-size:16px; } .mq-fb .v.ok { color:#4ade80; } .mq-fb .v.bad { color:#fb7185; }
+    .mq-fb .fc-btn { margin-left:auto; }
+    .mq-more { width:100%; margin-top:12px; } .mq-more summary { cursor:pointer; color:#8a8a8a; font-size:14px; }
+    .mq-more div { margin-top:8px; max-height:28vh; overflow-y:auto; color:#d8d8d8; font-size:15px; line-height:1.55; white-space:pre-wrap; background:#171717; border-radius:16px; padding:14px 16px; }
+    .mq-wrong { margin-top:18px; display:grid; gap:8px; max-height:34vh; overflow-y:auto; }
+    .mq-wrong div { background:#171717; border-radius:14px; padding:12px 14px; font-size:14.5px; line-height:1.45; color:#ddd; } .mq-wrong b { color:#4ade80; font-weight:600; }
+    @media (max-width:640px) { .mq-opts { grid-template-columns:1fr; } .mq-q { padding:20px; border-radius:24px; } .mq-o { min-height:54px; } }
     @media (max-width:640px) {
       .fcb { grid-template-columns:1fr; padding:20px; } .fcb-go { justify-content:center; }
       .fc-nums { grid-template-columns:1fr 1fr; } .fc-face { padding:22px 20px; border-radius:24px; } .fc-card { height:min(58vh,480px); }
@@ -2243,12 +2268,14 @@
     $("sxCats").before(box);
     function paintBox() {
       const r = route(); if (!r) return;
-      const qs = DB[r.p][r.k].questions, c = counts(qs);
+      const qs = DB[r.p][r.k].questions, c = counts(qs), mcN = mcItems(qs).length;
       box.innerHTML = `<div><h3><span class="fcb-ic">🃏</span>Flashcard bilan mashq</h3>
         <p>Savolni ko'ring, javobni eslang, kartani ochib o'zingizni baholang. Unutayotganingizni tizim o'z vaqtida qaytaradi.</p>
         <div class="fcb-st"><div><b>${c.due}</b>takrorlash vaqti</div><div><b>${c.new}</b>yangi karta</div><div><b>${c.learn}</b>o'rganilmoqda</div><div><b>${c.master}</b>o'zlashtirilgan</div></div></div>
-        <button class="fcb-go" type="button">${c.due ? "Takrorlashni boshlash" : "Boshlash"} <span aria-hidden="true">→</span></button>`;
-      box.querySelector(".fcb-go").onclick = () => open(r);
+        <div class="fcb-btns"><button class="fcb-go" type="button" data-go="fc">${c.due ? "Takrorlashni boshlash" : "Boshlash"} <span aria-hidden="true">→</span></button>
+        ${mcN ? `<button class="fcb-go alt" type="button" data-go="mq">📝 Test: ${mcN} ta savol</button>` : ""}</div>`;
+      box.querySelector('[data-go="fc"]').onclick = () => open(r);
+      if (mcN) box.querySelector('[data-go="mq"]').onclick = () => openTest(r);
       box.style.animation = "none"; void box.offsetWidth; box.style.animation = "";
     }
     addEventListener("hashchange", () => setTimeout(paintBox, 0));
@@ -2426,9 +2453,104 @@
       };
       $("fcMore").onclick = startScreen; $("fcDone").onclick = close;
     }
+    // ---------- variantli test (faqat raqam/faktga oid savollar, item.mc = [[savol, to'g'ri, xato, xato, xato], ...]) ----------
+    function mcItems(qs) { const out = []; for (const it of qs) (it.mc || []).forEach((m, k) => out.push({ it, m, id: qid(it) + "_" + k })); return out; }
+    function mrec(x) { return EYUF_SYNC.get("mc")[x.id]; }
+    const mopt = { size: 10, mode: "smart" };
+    function openTest(r) {
+      const s = DB[r.p][r.k];
+      S = { r, s, test: true };
+      $("fcTitle").textContent = s.icon + " " + s.name + " · Test";
+      fc.classList.add("on"); document.documentElement.style.overflow = "hidden";
+      testStart();
+    }
+    function testStart() {
+      $("fcBar").style.width = "0"; $("fcSub").textContent = "Testni sozlang";
+      S.q = null;
+      const all = mcItems(S.s.questions), seen = all.filter(mrec), right = seen.filter((x) => mrec(x).l), wrong = seen.filter((x) => !mrec(x).l);
+      if (!wrong.length) mopt.mode = "smart";
+      pane.innerHTML = `<div class="fc-start fc-in">
+        <h2>Variantli test</h2>
+        <p>Raqam va faktlarga oid savollar: 4 ta variantdan to'g'risini tanlang. Avval hali ishlanmagan va xato qilingan savollar beriladi. Natijangiz akkauntingizda saqlanadi.</p>
+        <div class="fc-nums"><div class="blue"><b>${all.length - seen.length}</b>yangi</div><div class="red"><b>${wrong.length}</b>xato qilingan</div><div class="green"><b>${right.length}</b>to'g'ri topilgan</div><div><b>${all.length}</b>jami savol</div></div>
+        <div class="fc-opt"><span>Bir testda</span><div class="fc-seg" data-o="size"><button data-v="10">10 ta</button><button data-v="20">20 ta</button><button data-v="9999">Hammasi</button></div></div>
+        <div class="fc-opt" ${wrong.length ? "" : "hidden"}><span>Savollar</span><div class="fc-seg" data-o="mode"><button data-v="smart">Yangi va xatolar oldin</button><button data-v="wrong">Faqat xatolarim (${wrong.length})</button></div></div>
+        <div class="fc-acts"><button class="fc-btn" id="mqGo">Testni boshlash →</button></div></div>`;
+      pane.querySelectorAll(".fc-seg").forEach((g) => {
+        const key = g.dataset.o;
+        g.querySelectorAll("button").forEach((b) => {
+          b.classList.toggle("on", b.dataset.v === String(mopt[key]));
+          b.onclick = () => { mopt[key] = key === "size" ? +b.dataset.v : b.dataset.v; testStart(); };
+        });
+      });
+      $("mqGo").onclick = testBegin;
+      $("mqGo").focus();
+    }
+    const mix = (x) => ({ ...x, o: shuffle(x.m.slice(1).map((t, i) => ({ t, ok: i === 0 }))) });
+    function testBegin() {
+      let all = mcItems(S.s.questions);
+      if (mopt.mode === "wrong") all = all.filter((x) => mrec(x) && !mrec(x).l);
+      // tartib: yangi -> xato qilingan -> to'g'ri topilgan (eng eskisi oldin)
+      const tier = (x) => { const r = mrec(x); return !r ? 0 : r.l ? 2 : 1; };
+      shuffle(all).sort((a, b) => tier(a) - tier(b) || (tier(a) === 2 ? (mrec(a).t || 0) - (mrec(b).t || 0) : 0));
+      Object.assign(S, { q: all.slice(0, mopt.size).map(mix), i: 0, ok: 0, wrong: [], answered: false });
+      testShow();
+    }
+    function testShow() {
+      if (S.i >= S.q.length) return testFinish();
+      const x = S.q[S.i], r = mrec(x);
+      S.answered = false;
+      $("fcBar").style.width = Math.round(S.i * 100 / S.q.length) + "%";
+      $("fcSub").textContent = `${S.i + 1} / ${S.q.length} savol · ${S.ok} to'g'ri`;
+      const st = !r ? "Yangi" : r.l ? "Avval to'g'ri topilgan" : "Avval xato qilingan";
+      pane.innerHTML = `<div class="fc-in">
+        <div class="mq-q"><span class="fc-tag">${esc(x.it.cat || "Umumiy")} · ${st}</span><div class="mq-s">${esc(x.m[0])}</div></div>
+        <div class="mq-opts">${x.o.map((o, i) => `<button class="mq-o" data-i="${i}"><i>${"ABCD"[i]}</i><span>${esc(o.t)}</span></button>`).join("")}</div>
+        <div class="mq-fb" id="mqFb"><span class="v" id="mqV"></span><button class="fc-btn" id="mqNext">${S.i + 1 < S.q.length ? "Keyingi savol" : "Natijani ko'rish"} →</button>
+          ${x.it.a ? `<details class="mq-more"><summary>Mavzu bo'yicha to'liq javob: ${esc(x.it.q.length > 80 ? x.it.q.slice(0, 80) + "…" : x.it.q)}</summary><div>${esc(x.it.a)}</div></details>` : ""}</div>
+        <div class="fc-keys">1–4 yoki A–D — javob tanlash · Enter — keyingi savol</div></div>`;
+      pane.querySelectorAll(".mq-o").forEach((b) => b.onclick = () => testAnswer(+b.dataset.i));
+      $("mqNext").onclick = testNext;
+    }
+    function testAnswer(i) {
+      if (S.answered || !S.q || !S.q[S.i]) return;
+      S.answered = true;
+      const x = S.q[S.i], ok = x.o[i].ok, old = mrec(x) || {};
+      EYUF_SYNC.put("mc", x.id, { c: (old.c || 0) + (ok ? 1 : 0), w: (old.w || 0) + (ok ? 0 : 1), l: ok ? 1 : 0 });
+      if (ok) S.ok++; else S.wrong.push(x);
+      pane.querySelectorAll(".mq-o").forEach((b, j) => { b.disabled = true; b.classList.add(x.o[j].ok ? "ok" : j === i ? "bad" : "dim"); });
+      const v = $("mqV");
+      v.className = "v " + (ok ? "ok" : "bad");
+      v.textContent = ok ? "✓ To'g'ri!" : "✗ Noto'g'ri. To'g'ri javob yashil rangda.";
+      $("mqFb").classList.add("on"); $("mqNext").focus();
+      $("fcSub").textContent = `${S.i + 1} / ${S.q.length} savol · ${S.ok} to'g'ri`;
+    }
+    function testNext() { if (!S.answered) return; S.i++; testShow(); }
+    function testFinish() {
+      $("fcBar").style.width = "100%"; $("fcSub").textContent = "Test tugadi";
+      const n = S.q.length, p = Math.round(S.ok * 100 / Math.max(1, n));
+      pane.innerHTML = `<div class="fc-end fc-in">
+        <h2>${p >= 80 ? "Ajoyib natija! 🎉" : p >= 50 ? "Yaxshi, yana biroz mashq qilamiz" : "Xatolar ustida ishlaymiz"}</h2>
+        <p>${n} ta savoldan ${S.ok} tasiga to'g'ri javob berdingiz (${p}%). Natija akkauntingizda saqlandi, xato qilingan savollar keyingi testda oldinroq chiqadi.</p>
+        <div class="fc-nums fc-res"><div class="green"><b>${S.ok}</b>to'g'ri</div><div class="red"><b>${n - S.ok}</b>xato</div><div class="blue"><b>${p}%</b>natija</div></div>
+        ${S.wrong.length ? `<div class="mq-wrong">${S.wrong.map((x) => `<div>${esc(x.m[0])}<br><b>✓ ${esc(x.m[1])}</b></div>`).join("")}</div>` : ""}
+        <div class="fc-acts">${S.wrong.length ? `<button class="fc-btn" id="mqRe">Xatolarni qayta ishlash (${S.wrong.length})</button>` : ""}
+          <button class="fc-btn ${S.wrong.length ? "ghost" : ""}" id="mqMore">Yangi test</button>
+          <button class="fc-btn ghost" id="mqDone">Yopish</button></div></div>`;
+      if (S.wrong.length) $("mqRe").onclick = () => { Object.assign(S, { q: shuffle(S.wrong.map(mix)), i: 0, ok: 0, wrong: [], answered: false }); testShow(); };
+      $("mqMore").onclick = testStart; $("mqDone").onclick = close;
+    }
+
     document.addEventListener("keydown", (e) => {
       if (!fc.classList.contains("on")) return;
       if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); return close(); }
+      if (S && S.test) {
+        if (!S.q || e.ctrlKey || e.metaKey || e.altKey) return;
+        const k = e.key.toLowerCase(), n = "1234".indexOf(k) >= 0 && k.length === 1 ? +k - 1 : k.length === 1 ? "abcd".indexOf(k) : -1;
+        if (n >= 0 && !S.answered && $("mqFb")) { e.preventDefault(); testAnswer(n); }
+        else if (e.key === "Enter" && S.answered && $("mqNext") && e.target.tagName !== "SUMMARY") { e.preventDefault(); testNext(); }
+        return;
+      }
       const card = $("fcCard"); if (!card) return;
       if (e.key === " " || e.key === "Enter") { if (e.target.tagName === "BUTTON") return; e.preventDefault(); flip(); }
       else if (["1", "2", "3"].includes(e.key)) rate(+e.key - 1);
@@ -2501,6 +2623,8 @@
       const act = {};
       for (const k in l) if (l[k] > 1) { const d = dayKey(Math.abs(l[k])); act[d] = (act[d] || 0) + 1; }
       for (const k in fc) if (fc[k] && fc[k].t) { const d = dayKey(fc[k].t); act[d] = (act[d] || 0) + 1; }
+      const mcr = Object.values(P.mc || {}), mcN = mcr.reduce((s, x) => s + (x.c || 0) + (x.w || 0), 0), mcC = mcr.reduce((s, x) => s + (x.c || 0), 0);
+      for (const x of mcr) if (x && x.t) { const d = dayKey(x.t); act[d] = (act[d] || 0) + 1; }
       for (const d in st) act[d] = Math.max(act[d] || 0, st[d].n || 0);
       let streak = 0;
       for (let i = act[dayKey(now)] ? 0 : 1; i < 400; i++) { if (act[dayKey(now - i * 86400000)]) streak++; else break; }
@@ -2514,7 +2638,7 @@
         total += qs.length; learnedN += n; master += m; due += du;
         secs.push({ p, k, s, n, m, du, seen, all: qs.length, pct: qs.length ? n / qs.length : 0 });
       }
-      return { act, streak, secs, total, learnedN, master, due };
+      return { act, streak, secs, total, learnedN, master, due, mcN, mcC };
     }
     function paint() {
       const c = compute(), u = EYUF.user, now = Date.now();
@@ -2539,7 +2663,7 @@
         <h2>Mening natijam. <span>${esc(first)}, davom eting.</span></h2>
         <p class="ms-sub">Natijangiz akkauntingizda saqlanadi va barcha qurilmalaringizda bir xil ko'rinadi.</p>
         <div class="ms-kpi">
-          <div class="ms-k big"><b>${c.learnedN.toLocaleString("en-US")} <small style="font-size:18px;opacity:.7">/ ${c.total.toLocaleString("en-US")}</small></b><span>savol yod olingan · butun bazaning ${pct}%${window.OWN && OWN.count() ? ` · ✍️ ${OWN.count()} ta javobni o'zim yozdim` : ""}</span><div class="ms-track"><i data-w="${Math.max(pct, c.learnedN ? 1 : 0)}"></i></div></div>
+          <div class="ms-k big"><b>${c.learnedN.toLocaleString("en-US")} <small style="font-size:18px;opacity:.7">/ ${c.total.toLocaleString("en-US")}</small></b><span>savol yod olingan · butun bazaning ${pct}%${window.OWN && OWN.count() ? ` · ✍️ ${OWN.count()} ta javobni o'zim yozdim` : ""}${c.mcN ? ` · 📝 testda ${c.mcC}/${c.mcN} to'g'ri (${Math.round(c.mcC * 100 / c.mcN)}%)` : ""}</span><div class="ms-track"><i data-w="${Math.max(pct, c.learnedN ? 1 : 0)}"></i></div></div>
           <div class="ms-k"><span class="fire">${c.streak ? "🔥" : "💤"}</span><b>${c.streak}</b><span>kun ketma-ket</span></div>
           <div class="ms-k"><b>${c.master}</b><span>flashcard o'zlashtirilgan</span></div>
           <div class="ms-k"><b>${c.due}</b><span>takrorlash kutyapti</span></div>
