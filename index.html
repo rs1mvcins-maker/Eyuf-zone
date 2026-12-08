@@ -1,0 +1,1968 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EYUF ZONE — Tayyorgarlik Portali</title>
+  <meta name="description" content="El-yurt umidi jamg'armasi suhbatiga tayyorgarlik: 34 ta mutaxassislik va 14 ta hudud bo'yicha 4000 dan ortiq savol, javoblar va 2 daqiqalik suhbat simulyatori.">
+  <meta name="theme-color" content="#f1f1f1">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="EYUF ZONE — Tayyorgarlik Portali">
+  <meta property="og:description" content="EYUF suhbatiga tayyorlaning: mutaxassislik va ma'naviyat savollari, javoblar va suhbat simulyatori.">
+  <meta property="og:url" content="https://rs1mvcins-maker.github.io/Eyuf-zone/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231020ff'/%3E%3Ctext x='32' y='42' font-family='Arial' font-weight='700' font-size='28' fill='white' text-anchor='middle'%3EEY%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #080d1a;
+      --card-bg: rgba(15, 23, 42, 0.72);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --card-hover-border: rgba(255, 255, 255, 0.18);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-glow: rgba(59, 130, 246, 0.35);
+      --amber: #f59e0b;
+      --amber-glow: rgba(245, 158, 11, 0.35);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.12) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(245, 158, 11, 0.08) 0px, transparent 50%),
+        radial-gradient(at 50% 100%, rgba(99, 102, 241, 0.1) 0px, transparent 50%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* HEADER */
+    header {
+      background: rgba(11, 17, 32, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--card-border);
+      padding: 14px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-inner {
+      max-width: 1680px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, #3b82f6 0%, #6366f1 50%, #8b5cf6 100%);
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 19px;
+      color: #fff;
+      letter-spacing: -0.5px;
+      box-shadow: 0 8px 24px var(--primary-glow);
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .brand-text h1 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #fff;
+    }
+    .brand-zone-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+      color: #ffffff;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      box-shadow: 0 2px 10px rgba(99, 102, 241, 0.4);
+    }
+    .brand-text p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .stat-pill {
+      font-size: 12px;
+      font-weight: 600;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.08);
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .stat-pill::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 8px #38bdf8;
+    }
+    .btn-sim-top {
+      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 8px 18px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 4px 16px rgba(79, 70, 229, 0.3);
+    }
+    .btn-sim-top:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 22px rgba(79, 70, 229, 0.45);
+      background: linear-gradient(135deg, #4338ca 0%, #4f46e5 100%);
+    }
+
+    /* 2-COLUMN LAYOUT */
+    .zone-layout {
+      max-width: 1680px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 20px;
+      display: grid;
+      grid-template-columns: 460px 1fr;
+      gap: 22px;
+      flex: 1;
+    }
+    @media (max-width: 1120px) {
+      .zone-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* PANELS */
+    .panel-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .panel-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+    }
+    .panel-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .panel-title-text {
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .panel-title-text.amber {
+      color: #fbbf24;
+    }
+    .panel-title-text.blue {
+      color: #60a5fa;
+    }
+    .panel-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 20px;
+      letter-spacing: 0.2px;
+    }
+    .panel-chip.amber {
+      background: rgba(251, 191, 36, 0.12);
+      color: #fbbf24;
+      border: 1px solid rgba(251, 191, 36, 0.25);
+    }
+    .panel-chip.blue {
+      background: rgba(96, 165, 250, 0.12);
+      color: #60a5fa;
+      border: 1px solid rgba(96, 165, 250, 0.25);
+    }
+
+    /* HORIZONTAL TABS BAR */
+    .scroller-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: thin;
+      scrollbar-color: #334155 transparent;
+    }
+    .scroller-tabs::-webkit-scrollbar { height: 5px; }
+    .scroller-tabs::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+
+    .tab-pill {
+      flex-shrink: 0;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .tab-pill:hover {
+      border-color: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+    .tab-pill.active-amber {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: #f59e0b;
+      color: #fbbf24;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.2);
+    }
+    .tab-pill.active-blue {
+      background: rgba(37, 99, 235, 0.2);
+      border-color: #3b82f6;
+      color: #60a5fa;
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.2);
+    }
+
+    /* SEARCH & ACTION ROW */
+    .controls-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .search-input-wrap {
+      flex: 1;
+      position: relative;
+    }
+    .search-field {
+      width: 100%;
+      background: #090d16;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-md);
+      padding: 9px 12px 9px 34px;
+      color: #fff;
+      font-size: 12.5px;
+      outline: none;
+      transition: all 0.2s;
+    }
+    .search-field:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.25);
+    }
+    .search-icon-svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #64748b;
+      pointer-events: none;
+    }
+    .btn-expand-all {
+      background: rgba(15, 23, 42, 0.9);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .btn-expand-all:hover {
+      background: #1e293b;
+      border-color: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+
+    /* QUESTIONS FEED */
+    .q-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: calc(100vh - 275px);
+      overflow-y: auto;
+      padding-right: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: #334155 transparent;
+    }
+    .q-feed::-webkit-scrollbar { width: 5px; }
+    .q-feed::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+
+    .q-card-item {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+    .q-card-item:hover {
+      border-color: var(--card-hover-border);
+      background: rgba(21, 32, 54, 0.85);
+    }
+    .q-card-item.amber-border:hover {
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+    .q-card-item.blue-border:hover {
+      border-color: rgba(59, 130, 246, 0.35);
+    }
+
+    .q-clickable-head {
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .q-badge-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .q-tag-capsule {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .q-tag-capsule.amber {
+      background: rgba(245, 158, 11, 0.12);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.25);
+    }
+    .q-tag-capsule.blue {
+      background: rgba(59, 130, 246, 0.12);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.25);
+    }
+    .q-number-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      font-family: monospace;
+    }
+    .q-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .q-title-text {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #f1f5f9;
+      line-height: 1.48;
+      flex: 1;
+    }
+    .q-chevron-icon {
+      color: #64748b;
+      font-size: 12px;
+      transition: transform 0.2s ease;
+      margin-top: 3px;
+      flex-shrink: 0;
+    }
+    .q-card-item.expanded .q-chevron-icon {
+      transform: rotate(180deg);
+      color: #94a3b8;
+    }
+
+    .q-answer-drawer {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: rgba(10, 15, 29, 0.8);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.6;
+      display: none;
+      animation: fadeIn 0.18s ease-in-out;
+    }
+    .q-answer-drawer.open {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .q-answer-drawer strong {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 11px;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+    .q-answer-drawer.amber-ans strong { color: #fbbf24; }
+    .q-answer-drawer.blue-ans strong { color: #38bdf8; }
+
+    /* SIMULATOR MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 18, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-box {
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      max-width: 580px;
+      width: 100%;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+      animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .modal-head-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-badge-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: #818cf8;
+      background: rgba(99, 102, 241, 0.12);
+      padding: 5px 12px;
+      border-radius: 20px;
+      border: 1px solid rgba(99, 102, 241, 0.25);
+    }
+    .btn-close-modal {
+      background: rgba(255, 255, 255, 0.05);
+      border: none;
+      color: #94a3b8;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-close-modal:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+
+    .timer-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .timer-clock {
+      font-size: 48px;
+      font-weight: 800;
+      font-family: "SF Mono", Monaco, Consolas, monospace;
+      color: #38bdf8;
+      letter-spacing: -1px;
+      text-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
+    }
+    .timer-help {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .sim-selector {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      background: #090d16;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .sim-sel-btn {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .sim-sel-btn.active {
+      background: #4f46e5;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.4);
+    }
+
+    .sim-card-display {
+      background: #090d16;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 20px;
+      border-radius: var(--radius-md);
+      min-height: 100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #f8fafc;
+      line-height: 1.5;
+    }
+    .modal-bottom-actions {
+      display: flex;
+      gap: 12px;
+    }
+    .btn-next-sim {
+      flex: 1;
+      background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+      color: white;
+      border: none;
+      padding: 11px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+      transition: all 0.2s;
+    }
+    .btn-next-sim:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.4);
+    }
+    .btn-pause-sim {
+      background: #1e293b;
+      color: #f1f5f9;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 11px 22px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-pause-sim:hover {
+      background: #334155;
+    }
+    /* === YANGI QO'SHIMCHALAR === */
+    .q-clickable-head:focus-visible, .tab-pill:focus-visible, button:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; border-radius: 8px; }
+    .q-answer-drawer.hint-ans strong { color: #a78bfa; }
+    .q-answer-drawer.empty-ans { color: #64748b; font-style: italic; }
+    .q-meta-right { display: flex; align-items: center; gap: 8px; }
+    .q-sec-label { font-size: 10px; color: #94a3b8; margin-left: 6px; }
+    .ans-dot { width: 7px; height: 7px; border-radius: 50%; background: #334155; display: inline-block; }
+    .ans-dot.has { background: #22c55e; } .ans-dot.hint { background: #a78bfa; }
+    .btn-learned { margin-top: 10px; background: transparent; border: 1px solid rgba(255,255,255,0.12); color: #cbd5e1; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .btn-learned.on { background: rgba(34,197,94,0.15); border-color: rgba(34,197,94,0.45); color: #4ade80; }
+    .q-card-item.learned .q-title-text { color: #94a3b8; }
+    .q-card-item.learned::after { content: "✓"; position: absolute; top: 10px; right: 38px; color: #4ade80; font-weight: 700; font-size: 12px; }
+    .opt-row { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: #94a3b8; margin-top: 10px; }
+    .opt-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .progress-line { height: 4px; background: #1e293b; border-radius: 4px; margin-top: 10px; overflow: hidden; }
+    .progress-line > div { height: 100%; width: 0; transition: width .3s; }
+    .progress-line.amber > div { background: #f59e0b; } .progress-line.blue > div { background: #3b82f6; }
+    .progress-text { font-size: 11px; color: #64748b; margin-top: 4px; }
+    .mobile-switch { display: none; }
+    .sim-context { font-size: 11.5px; color: #94a3b8; text-align: center; }
+    .sim-answer-box { display: none; background: rgba(10,15,29,0.9); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 14px; font-size: 13px; line-height: 1.6; color: #cbd5e1; max-height: 220px; overflow-y: auto; }
+    .sim-answer-box.open { display: block; }
+    .timer-clock.done { color: #f87171; animation: pulse 1s infinite; }
+    @keyframes pulse { 50% { opacity: .5; } }
+    .legend { display: flex; gap: 12px; font-size: 11px; color: #64748b; margin-top: 8px; flex-wrap: wrap; }
+    .legend span { display: flex; align-items: center; gap: 5px; }
+    footer { text-align: center; color: #475569; font-size: 11.5px; padding: 18px; }
+    @media (max-width: 1120px) {
+      .mobile-switch { display: flex; gap: 6px; background: rgba(15,23,42,.9); padding: 5px; border-radius: 12px; border: 1px solid var(--card-border); position: sticky; top: 76px; z-index: 40; margin-bottom: 4px; }
+      .mobile-switch button { flex: 1; padding: 10px; border: none; border-radius: 9px; background: transparent; color: #94a3b8; font-weight: 700; font-size: 13px; cursor: pointer; }
+      .mobile-switch button.on-amber { background: #b45309; color: #fff; }
+      .mobile-switch button.on-blue { background: #2563eb; color: #fff; }
+      .panel-wrapper.m-hidden { display: none; }
+      .q-feed { max-height: none; overflow: visible; }
+    }
+    @media (max-width: 640px) {
+      header { padding: 10px 14px; }
+      .brand-text p { display: none; }
+      .header-controls { width: 100%; }
+      .btn-sim-top { flex: 1; }
+      .mobile-switch { top: 112px; }
+      .sim-selector { flex-direction: column; }
+      .modal-box { padding: 18px; max-height: 92vh; overflow-y: auto; }
+      .timer-clock { font-size: 44px; }
+    }
+    .zone-layout > * { min-width: 0; }
+    .panel-card, .scroller-tabs { min-width: 0; max-width: 100%; }
+    .controls-row { min-width: 0; }
+    .search-input-wrap { min-width: 0; }
+    /* === MINIMAL KO'K DIZAYN ===
+       VOICE: tinch, aniq, zamonaviy studiya
+       IDEA: nuqtali chizma qog'ozi ustidagi raqamli asbob
+       PICTURE: ko'k nuqtalardan iborat harakatlanuvchi to'lqin va bulut
+       COLOUR/TYPE: oq-kulrang va qora, bitta elektr ko'k #1020ff; Inter Tight, zich
+       LAYOUT: yorug' hero, qorong'i kartalar, aylana yo'lli qadamlar, yorug' baza */
+    :root { --bg:#f1f1f1; --ink:#0d0d0d; --grey:#8a8a8a; --blue:#1020ff; --blue2:#3341ff; --dark:#111; --card:#1b1b1b; --line:#e2e2e2;
+      --card-border:var(--line); --text-main:var(--ink); --text-muted:#777; }
+    html { scroll-behavior:smooth; scroll-padding-top:20px; }
+    body { background:var(--bg); background-image:radial-gradient(#c9c9c9 1px, transparent 1.2px); background-size:26px 26px; background-attachment:scroll;
+      color:var(--ink); font-family:"Inter Tight","Inter",-apple-system,"Segoe UI",Roboto,Arial,sans-serif; overflow-x:clip; }
+    ::selection { background:var(--blue); color:#fff; }
+    .mx-hidden { display:none; }
+    .mx-grey { color:var(--grey); }
+    .mx-blue { color:#4d5bff; }
+    .mx-dot { display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--blue); margin-right:10px; vertical-align:middle; }
+    .mx-dot.green { background:#22c55e; box-shadow:0 0 0 4px rgba(34,197,94,.15); }
+
+    /* header */
+    .mx-head { position:fixed; top:18px; left:max(4vw,14px); right:max(4vw,14px); z-index:60; display:flex; justify-content:space-between; pointer-events:none; }
+    .mx-pill { pointer-events:auto; display:flex; align-items:center; gap:6px; background:rgba(60,60,60,.72); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-radius:999px; padding:7px; color:#fff; text-decoration:none; }
+    .mx-brand { padding-right:22px; gap:14px; font-weight:600; font-size:17px; letter-spacing:-.02em; }
+    .mx-logo { width:42px; height:42px; border-radius:12px; background:var(--blue); display:grid; place-items:center; font-weight:800; font-size:15px; }
+    .mx-ic { width:56px; height:44px; border-radius:999px; display:grid; place-items:center; color:#fff; background:transparent; border:none; cursor:pointer; }
+    .mx-ic:hover { background:rgba(255,255,255,.12); }
+    .mx-ic.blue { background:var(--blue); } .mx-ic.blue:hover { background:var(--blue2); }
+    .mx-menu { display:flex; align-items:center; gap:10px; padding:0 18px 0 12px; color:#fff; text-decoration:none; font-weight:500; font-size:16px; }
+
+    /* hero */
+    .mx-hero { position:relative; min-height:100vh; padding:150px max(4vw,16px) 30px; display:flex; flex-direction:column; justify-content:flex-end; overflow:hidden; }
+    .mx-wave { position:absolute; top:0; right:0; width:58%; height:100%; }
+    .mx-hero-in { position:relative; z-index:2; max-width:690px; margin-bottom:auto; margin-top:12vh; }
+    .mx-meta { display:flex; flex-wrap:wrap; gap:8px 34px; color:#555; font-size:15.5px; font-weight:500; margin-bottom:22px; }
+    .mx-h1 { font-size:clamp(34px,3.6vw,54px); line-height:1.04; letter-spacing:-.055em; font-weight:600; text-wrap:balance; }
+    .mx-cta { display:flex; flex-wrap:wrap; gap:18px; margin-top:44px; }
+    .mx-btn { display:inline-flex; align-items:center; gap:22px; border-radius:999px; padding:6px 6px 6px 32px; min-height:72px; text-decoration:none; font-family:inherit; cursor:pointer; transition:transform .2s, background .2s; }
+    .mx-btn span { display:flex; flex-direction:column; text-align:left; }
+    .mx-btn b { font-size:20px; font-weight:500; letter-spacing:-.02em; }
+    .mx-btn small { font-size:14px; opacity:.85; }
+    .mx-btn.blue { background:var(--blue); color:#fff; border:2px solid var(--blue); }
+    .mx-btn.ghost { background:rgba(255,255,255,.6); color:var(--ink); border:1.5px solid #d0d0d0; }
+    .mx-btn:hover { transform:translateY(-2px); }
+    .mx-arrow { width:60px; height:60px; border-radius:50%; background:#fff; color:var(--blue); display:grid; place-items:center; font-style:normal; font-size:22px; transition:transform .25s; }
+    .mx-arrow.dark { background:var(--ink); color:#fff; }
+    .mx-btn:hover .mx-arrow { transform:translateX(4px); }
+    .mx-word { position:relative; z-index:1; font-size:clamp(64px,15.4vw,300px); font-weight:600; letter-spacing:-.06em; line-height:.8; border-top:1px solid #d8d8d8; border-bottom:1px solid #d8d8d8; padding:4vw 0 3.4vw; margin-top:60px; white-space:nowrap; }
+
+    /* dark */
+    .mx-dark { background:var(--dark); background-image:radial-gradient(#2a2a2a 1px, transparent 1.2px); background-size:26px 26px; color:#fff; }
+    .mx-wrap { max-width:1680px; margin:0 auto; padding:120px max(4vw,16px); }
+    .mx-statement { font-size:clamp(30px,3.6vw,56px); line-height:1.08; letter-spacing:-.055em; font-weight:600; max-width:1150px; }
+    .mx-cards { display:grid; grid-template-columns:2fr 1fr 1fr; grid-template-rows:auto auto; gap:22px; margin-top:110px; }
+    .mx-card { background:var(--card); border-radius:36px; padding:42px 40px; display:flex; flex-direction:column; gap:18px; min-height:330px; }
+    .mx-card.big { grid-row:span 2; justify-content:space-between; }
+    .mx-n { font-size:14px; color:#aaa; font-family:ui-monospace,monospace; }
+    .mx-card h3 { font-size:26px; letter-spacing:-.04em; line-height:1.15; font-weight:600; }
+    .mx-card h3 .mx-grey { display:block; }
+    .mx-card.big h3 { font-size:clamp(34px,3.4vw,56px); line-height:1.02; }
+    .mx-card p { color:#9a9a9a; font-size:17px; line-height:1.5; }
+    .mx-icon { width:58px; height:58px; color:#5560ff; margin-top:auto; }
+    .mx-badge span { width:96px; height:96px; border-radius:50%; background:var(--blue); display:grid; place-items:center; font-size:30px; font-weight:800; box-shadow:0 0 60px rgba(16,32,255,.45); }
+    .mx-bignum b { display:block; font-size:clamp(70px,9vw,150px); letter-spacing:-.06em; line-height:.9; font-weight:600; color:#fff; }
+    .mx-bignum span { color:#9a9a9a; font-size:18px; }
+
+    /* qadamlar */
+    .mx-steps { position:relative; min-height:100vh; padding:100px max(4vw,16px) 80px; overflow:hidden; border-top:1px solid #222; }
+    .mx-arc { position:absolute; left:0; top:50%; transform:translateY(-50%); height:120%; width:auto; pointer-events:none; }
+    .mx-arc-dots { position:absolute; inset:0; pointer-events:none; }
+    .mx-arc-dot { position:absolute; display:flex; align-items:center; gap:22px; color:#666; font-size:clamp(28px,2.6vw,42px); font-weight:500; letter-spacing:-.03em; transition:color .4s, transform .6s; pointer-events:auto; cursor:pointer; background:none; border:none; font-family:inherit; }
+    .mx-arc-dot i { width:14px; height:14px; border-radius:50%; background:var(--dark); border:1.5px solid #666; transition:all .4s; }
+    .mx-arc-dot.on { color:#fff; }
+    .mx-arc-dot.on i { background:var(--blue); border-color:var(--blue); box-shadow:0 0 18px 6px rgba(16,32,255,.7); width:20px; height:20px; }
+    .mx-steps-head { position:relative; display:flex; align-items:baseline; gap:36px; flex-wrap:wrap; }
+    .mx-label { text-transform:uppercase; font-size:15px; color:#999; letter-spacing:.01em; }
+    .mx-steps-sub { color:#999; font-size:clamp(22px,2vw,30px); letter-spacing:-.04em; }
+    .mx-count { margin-left:auto; color:#888; font-size:16px; } .mx-count b { color:#fff; }
+    .mx-base-head .mx-count b { color:var(--ink); }
+    .mx-steps-body { position:relative; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:40px; align-items:center; padding-left:min(24vw,400px); min-height:62vh; }
+    .mx-step-text { animation:stepIn .6s cubic-bezier(.2,.8,.2,1); }
+    @keyframes stepIn { from { opacity:0; filter:blur(10px); transform:translateY(20px); } to { opacity:1; filter:none; transform:none; } }
+    .mx-step-text small { color:#5560ff; font-size:15px; text-transform:uppercase; }
+    .mx-step-text h3 { font-size:clamp(52px,6.4vw,104px); letter-spacing:-.065em; line-height:1; font-weight:600; margin:22px 0 26px; }
+    .mx-step-text p { color:#9a9a9a; font-size:clamp(17px,1.4vw,22px); line-height:1.45; max-width:560px; letter-spacing:-.01em; }
+    .mx-chips { display:flex; flex-wrap:wrap; gap:10px; margin-top:28px; }
+    .mx-chips span { border:1px solid #444; border-radius:999px; padding:9px 20px; color:#bbb; font-size:16px; }
+    .mx-cloud { width:100%; height:min(62vh,560px); }
+    .mx-step-nav { position:absolute; right:max(4vw,16px); bottom:44px; display:flex; gap:12px; }
+    .mx-round { width:64px; height:64px; border-radius:50%; background:#fff; color:var(--ink); border:none; font-size:22px; cursor:pointer; transition:transform .2s; }
+    .mx-round:hover { transform:scale(1.06); }
+
+    /* baza */
+    .mx-base-head { max-width:1680px; margin:0 auto; width:100%; padding:120px max(4vw,16px) 20px; }
+    .mx-row { display:flex; align-items:center; }
+    .mx-base-head .mx-label { color:#444; }
+    .mx-h2 { font-size:clamp(34px,4vw,62px); letter-spacing:-.055em; line-height:1.04; font-weight:600; margin-top:40px; max-width:1100px; text-wrap:balance; }
+    .zone-layout { padding:30px max(4vw,16px) 100px; gap:22px; grid-template-columns:minmax(0,480px) minmax(0,1fr); }
+    .panel-card { background:#fff; backdrop-filter:none; -webkit-backdrop-filter:none; border:1px solid var(--line); border-radius:32px; padding:26px; box-shadow:0 1px 0 rgba(0,0,0,.02); }
+    .panel-title-text { font-size:22px; font-weight:600; letter-spacing:-.04em; text-transform:none; }
+    .panel-title-text.amber, .panel-title-text.blue { color:var(--ink); }
+    .panel-title-text span:first-child { display:none; }
+    .panel-chip, .panel-chip.amber, .panel-chip.blue { background:#f1f1f1; color:#555; border:none; border-radius:999px; padding:6px 12px; font-weight:500; font-size:12.5px; }
+    .scroller-tabs { gap:8px; scrollbar-color:#ccc transparent; padding-bottom:8px; }
+    .scroller-tabs::-webkit-scrollbar-thumb { background:#ccc; }
+    .tab-pill { background:#fff; border:1px solid #dadada; color:#333; border-radius:999px; padding:10px 18px; font-size:14px; font-weight:500; font-family:inherit; }
+    .tab-pill:hover { color:var(--ink); border-color:var(--ink); transform:none; }
+    .tab-pill.active-amber, .tab-pill.active-blue { background:var(--blue); color:#fff; border-color:var(--blue); box-shadow:none; }
+    .search-field { background:#f6f6f6; color:var(--ink); border:1px solid transparent; border-radius:999px; font-size:16px; padding:13px 16px 13px 42px; font-family:inherit; }
+    .search-field:focus { border-color:var(--blue); box-shadow:0 0 0 4px rgba(16,32,255,.12); background:#fff; }
+    .search-icon-svg { left:16px; color:#777; }
+    .btn-expand-all { background:var(--ink); color:#fff; border:none; border-radius:999px; padding:0 20px; font-size:13.5px; font-weight:500; font-family:inherit; }
+    .btn-expand-all:hover { background:var(--blue); border:none; }
+    .opt-row { color:#555; font-size:13.5px; gap:10px 18px; margin-top:16px; }
+    .opt-row input { accent-color:var(--blue); width:16px; height:16px; }
+    .progress-line { background:#eee; height:6px; border-radius:999px; margin-top:18px; }
+    .progress-line.amber > div, .progress-line.blue > div { background:var(--blue); border-radius:999px; }
+    .progress-text { color:#777; font-size:12.5px; margin-top:8px; }
+    .q-feed { scrollbar-color:#ccc transparent; gap:10px; padding-right:6px; max-height:calc(100vh - 120px); }
+    .q-feed::-webkit-scrollbar-thumb { background:#ccc; }
+    .q-card-item { background:#fff; border:1px solid var(--line); border-radius:24px; padding:20px 22px; transition:border-color .2s, box-shadow .2s; }
+    .q-card-item:hover, .q-card-item.amber-border:hover, .q-card-item.blue-border:hover { background:#fff; border-color:#c8c8c8; }
+    .q-card-item.expanded { border-color:var(--blue); box-shadow:0 10px 40px -18px rgba(16,32,255,.45); }
+    .q-clickable-head { gap:10px; }
+    .q-tag-capsule, .q-tag-capsule.amber, .q-tag-capsule.blue { background:#f1f1f1; color:#555; border:none; border-radius:999px; padding:4px 11px; font-size:12px; font-weight:500; text-transform:none; letter-spacing:0; }
+    .q-number-label { color:#aaa; font-size:12px; }
+    .q-title-text { color:var(--ink); font-size:17px; font-weight:500; letter-spacing:-.02em; line-height:1.4; }
+    .q-card-item.learned .q-title-text { color:#aaa; }
+    .q-card-item.learned::after { color:var(--blue); top:20px; right:58px; }
+    .q-chevron-icon { width:34px; height:34px; border-radius:50%; background:#f1f1f1; display:grid; place-items:center; font-size:10px; color:#333; margin-top:-4px; }
+    .q-card-item.expanded .q-chevron-icon { background:var(--blue); color:#fff; }
+    .q-answer-drawer { background:#f6f6f6; border:none; border-radius:18px; color:#333; font-size:15px; line-height:1.65; padding:18px 20px; }
+    .q-answer-drawer strong, .q-answer-drawer.amber-ans strong, .q-answer-drawer.blue-ans strong, .q-answer-drawer.hint-ans strong { color:var(--blue); text-transform:uppercase; font-weight:600; font-size:11.5px; }
+    .q-answer-drawer.empty-ans { color:#888; }
+    .q-sec-label { color:#777; }
+    .ans-dot { background:#d4d4d4; width:8px; height:8px; }
+    .ans-dot.has { background:#22c55e; } .ans-dot.hint { background:var(--blue); }
+    .btn-learned { background:#fff; border:1px solid #d0d0d0; color:var(--ink); border-radius:999px; padding:9px 18px; font-size:13.5px; font-weight:500; font-family:inherit; }
+    .btn-learned:hover { border-color:var(--ink); }
+    .btn-learned.on { background:var(--blue); border-color:var(--blue); color:#fff; }
+
+    /* simulyator */
+    .modal-backdrop { background:rgba(10,10,10,.6); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
+    .modal-box { background:#141414; border:1px solid #2a2a2a; border-radius:36px; color:#fff; padding:32px; max-width:620px; box-shadow:0 40px 120px -30px rgba(16,32,255,.5); }
+    .modal-badge-tag { background:#222; color:#bbb; border:none; border-radius:999px; font-weight:500; }
+    .btn-close-modal { background:#222; color:#fff; width:44px; height:44px; }
+    .btn-close-modal:hover { background:var(--blue); }
+    .timer-clock { color:#fff; text-shadow:0 0 40px rgba(16,32,255,.6); font-family:"Inter Tight",sans-serif; font-weight:600; font-size:88px; letter-spacing:-.06em; }
+    .timer-clock.done { color:#ff4d4d; }
+    .timer-help, .sim-context { color:#999; }
+    .sim-selector { background:transparent !important; border:none !important; padding:0 !important; gap:8px; flex-wrap:wrap; }
+    .sim-sel-btn { background:transparent !important; color:#bbb !important; border:1px solid #3a3a3a !important; border-radius:999px !important; font-weight:500; font-family:inherit; }
+    .sim-sel-btn.active { background:var(--blue) !important; border-color:var(--blue) !important; color:#fff !important; }
+    .sim-card-display { background:#1f1f1f !important; color:#fff !important; border:none !important; border-radius:24px !important; font-size:21px !important; font-weight:500; letter-spacing:-.02em; line-height:1.4; }
+    .btn-next-sim { background:var(--blue); border:none; border-radius:999px; font-weight:500; font-family:inherit; box-shadow:none; }
+    .btn-next-sim:hover { background:var(--blue2); transform:none; box-shadow:none; }
+    .btn-pause-sim { background:transparent !important; color:#fff !important; border:1px solid #3a3a3a !important; border-radius:999px !important; font-weight:500; font-family:inherit; }
+    .btn-pause-sim:hover { border-color:#fff !important; }
+    .sim-answer-box { background:#1f1f1f; color:#ccc; border:none; border-radius:20px; }
+
+    footer { background:var(--dark); color:#888; padding:40px 18px; }
+    .legend { color:#888; }
+    .mobile-switch { background:rgba(255,255,255,.9) !important; border:1px solid var(--line) !important; border-radius:999px !important; padding:5px !important; backdrop-filter:blur(10px); }
+    .mobile-switch button { color:#333 !important; border-radius:999px !important; font-weight:500 !important; }
+    .mobile-switch button.on-amber, .mobile-switch button.on-blue { background:var(--blue) !important; color:#fff !important; }
+    :focus-visible { outline:2px solid var(--blue) !important; outline-offset:3px; }
+
+    @media (max-width: 1120px) {
+      .mx-cards { grid-template-columns:1fr 1fr; } .mx-card.big { grid-column:span 2; grid-row:auto; }
+      .mx-steps-body { padding-left:0; grid-template-columns:1fr; } .mx-arc, .mx-arc-dots { display:none; } .mx-cloud { height:300px; order:-1; }
+      .mobile-switch { top:90px !important; }
+      .mx-wave { width:100%; opacity:.35; }
+    }
+    @media (max-width: 640px) {
+      .mx-head { top:10px; } .mx-brand span:last-child { display:none; } .mx-brand { padding-right:7px; } .mx-menu span { display:none; } .mx-menu { padding:0 12px; }
+      .mx-hero { min-height:auto; padding-top:110px; } .mx-hero-in { margin-top:0; }
+      .mx-meta { font-size:13.5px; gap:6px 18px; }
+      .mx-btn { width:100%; justify-content:space-between; padding-left:24px; min-height:64px; } .mx-arrow { width:52px; height:52px; }
+      .mx-word { margin-top:40px; }
+      .mx-wrap { padding:80px 16px; } .mx-cards { grid-template-columns:1fr; margin-top:60px; } .mx-card.big { grid-column:auto; } .mx-card { padding:30px 26px; border-radius:28px; min-height:0; }
+      .mx-steps { padding:80px 16px 130px; min-height:auto; } .mx-count { margin-left:0; }
+      .mx-step-nav { left:16px; right:auto; bottom:40px; }
+      .mx-base-head { padding:80px 16px 10px; }
+      .zone-layout { padding:20px 12px 70px; } .panel-card { border-radius:26px; padding:20px; }
+      .q-card-item { padding:16px 16px; border-radius:20px; }
+      .timer-clock { font-size:64px; } .modal-box { border-radius:28px; padding:22px; }
+      .mobile-switch { top:76px !important; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } .mx-step-text { animation:none; } }
+    header.mx-head { background:none; border:none; padding:0; backdrop-filter:none; -webkit-backdrop-filter:none; position:fixed; }
+    .mx-arc { left:-70px; }
+    .mx-steps-body { padding-left:min(30vw,470px); }
+    .mx-bignum span { display:block; margin-top:14px; }
+    .mx-row { gap:20px; flex-wrap:wrap; }
+    @media (max-width: 1120px) { .zone-layout { grid-template-columns:minmax(0,1fr); } .mx-steps-body { padding-left:0; } }
+    @media (max-width: 640px) { .mx-base-head .mx-count { margin-left:auto; } }
+    /* === SOHA SAHIFALARI === */
+    .sx-wrap { max-width:1680px; margin:0 auto; width:100%; padding:10px max(4vw,16px) 110px; }
+    .sx-tools { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin:34px 0 26px; }
+    .sx-search { position:relative; flex:1 1 320px; max-width:520px; }
+    .sx-search input { width:100%; border:1px solid #ddd; background:#fff; border-radius:999px; padding:15px 20px 15px 46px; font:inherit; font-size:16px; outline:none; }
+    .sx-search input:focus { border-color:var(--blue); box-shadow:0 0 0 4px rgba(16,32,255,.12); }
+    .sx-search svg { position:absolute; left:17px; top:50%; transform:translateY(-50%); color:#777; }
+    .sx-seg { display:flex; gap:6px; background:#fff; border:1px solid #ddd; border-radius:999px; padding:5px; }
+    .sx-seg button { border:none; background:none; border-radius:999px; padding:10px 18px; font:inherit; font-size:15px; font-weight:500; cursor:pointer; color:#444; }
+    .sx-seg button.on { background:var(--ink); color:#fff; }
+    .sx-group-title { display:flex; align-items:baseline; gap:14px; margin:46px 0 18px; font-size:clamp(26px,2.4vw,36px); font-weight:600; letter-spacing:-.045em; }
+    .sx-group-title small { font-size:15px; color:#888; letter-spacing:0; font-weight:500; }
+    .sx-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:16px; }
+    .sx-card { position:relative; overflow:hidden; display:flex; flex-direction:column; gap:14px; min-height:228px; padding:24px; border-radius:30px; background:#fff; border:1px solid var(--line); color:var(--ink); text-decoration:none;
+      opacity:0; transform:translateY(26px) scale(.98); transition:opacity .6s cubic-bezier(.2,.8,.2,1) var(--d,0s), transform .6s cubic-bezier(.2,.8,.2,1) var(--d,0s), box-shadow .3s, border-color .3s; }
+    .sx-card.in { opacity:1; transform:none; }
+    .sx-card::before { content:""; position:absolute; inset:0; background-image:radial-gradient(rgba(16,32,255,.9) 1.2px, transparent 1.6px); background-size:9px 9px;
+      -webkit-mask-image:radial-gradient(circle at var(--mx,80%) var(--my,20%), #000 0, transparent 140px); mask-image:radial-gradient(circle at var(--mx,80%) var(--my,20%), #000 0, transparent 140px); opacity:0; transition:opacity .35s; pointer-events:none; }
+    .sx-card:hover { border-color:var(--blue); box-shadow:0 24px 60px -30px rgba(16,32,255,.55); transform:translateY(-6px); transition-delay:0s; }
+    .sx-card:hover::before { opacity:.55; }
+    .sx-top { display:flex; justify-content:space-between; align-items:flex-start; position:relative; }
+    .sx-ico { width:56px; height:56px; border-radius:18px; background:#f1f1f1; display:grid; place-items:center; font-size:27px; transition:transform .4s cubic-bezier(.2,.8,.2,1), background .3s; }
+    .sx-card:hover .sx-ico { transform:rotate(-8deg) scale(1.08); background:#e7e9ff; }
+    .sx-num { font-family:ui-monospace,monospace; font-size:13px; color:#aaa; }
+    .sx-card h3 { position:relative; font-size:23px; font-weight:600; letter-spacing:-.04em; line-height:1.1; margin-top:auto; }
+    .sx-meta { position:relative; color:#888; font-size:14.5px; }
+    .sx-foot { position:relative; display:flex; align-items:center; gap:14px; }
+    .sx-bar { flex:1; height:5px; border-radius:9px; background:#eee; overflow:hidden; }
+    .sx-bar i { display:block; height:100%; width:0; background:var(--blue); border-radius:9px; transition:width 1s cubic-bezier(.2,.8,.2,1) .3s; }
+    .sx-go { width:44px; height:44px; border-radius:50%; background:var(--ink); color:#fff; display:grid; place-items:center; font-size:18px; flex:none; transition:transform .3s, background .3s; }
+    .sx-card:hover .sx-go { background:var(--blue); transform:translateX(3px) rotate(-45deg); }
+    .sx-empty { color:#777; padding:30px 0; }
+
+    /* soha sahifasi */
+    .sx-page { position:relative; max-width:1680px; margin:0 auto; width:100%; padding:120px max(4vw,16px) 10px; }
+    .sx-page[hidden] { display:none; }
+    .sx-back { display:inline-flex; align-items:center; gap:12px; background:#fff; border:1px solid #ddd; border-radius:999px; padding:6px 20px 6px 6px; font:inherit; font-size:15px; color:var(--ink); text-decoration:none; transition:border-color .2s; }
+    .sx-back i { width:38px; height:38px; border-radius:50%; background:var(--ink); color:#fff; display:grid; place-items:center; font-style:normal; transition:transform .3s; }
+    .sx-back:hover { border-color:var(--ink); } .sx-back:hover i { transform:translateX(-3px); }
+    .sx-head { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:28px; align-items:end; margin-top:46px; }
+    .sx-bigico { width:108px; height:108px; border-radius:32px; background:var(--blue); display:grid; place-items:center; font-size:52px; box-shadow:0 20px 60px -20px rgba(16,32,255,.7); animation:sxPop .7s cubic-bezier(.2,1.4,.3,1) both; }
+    .sx-head h2 { font-size:clamp(40px,6vw,96px); letter-spacing:-.06em; line-height:.95; font-weight:600; text-wrap:balance; animation:sxUp .7s cubic-bezier(.2,.8,.2,1) .08s both; }
+    .sx-head p { color:#888; font-size:18px; margin-top:12px; animation:sxUp .7s cubic-bezier(.2,.8,.2,1) .16s both; }
+    .sx-ring { width:120px; height:120px; position:relative; animation:sxUp .7s cubic-bezier(.2,.8,.2,1) .2s both; }
+    .sx-ring svg { width:100%; height:100%; transform:rotate(-90deg); }
+    .sx-ring circle { fill:none; stroke-width:9; }
+    .sx-ring .bg { stroke:#e4e4e4; } .sx-ring .fg { stroke:var(--blue); stroke-linecap:round; transition:stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1); }
+    .sx-ring b { position:absolute; inset:0; display:grid; place-items:center; font-size:24px; font-weight:600; letter-spacing:-.04em; }
+    .sx-ring small { position:absolute; left:0; right:0; bottom:-24px; text-align:center; font-size:12.5px; color:#888; }
+    .sx-cats { display:flex; gap:8px; overflow-x:auto; padding:40px 0 8px; scrollbar-width:thin; }
+    .sx-cats button { flex:none; border:1px solid #d8d8d8; background:#fff; border-radius:999px; padding:10px 18px; font:inherit; font-size:14.5px; cursor:pointer; color:#333; animation:sxUp .5s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i,0) * 35ms + .2s); transition:background .2s, color .2s, border-color .2s; }
+    .sx-cats button:hover { border-color:var(--ink); }
+    .sx-cats button.on { background:var(--blue); border-color:var(--blue); color:#fff; }
+    .sx-cats button span { opacity:.6; margin-left:6px; }
+
+    /* yo'naltirish holatlari */
+    body.sx-open .mx-hero, body.sx-open #haqida, body.sx-open #jarayon, body.sx-open #baza, body.sx-open #sohalar { display:none; }
+    body:not(.sx-open) main.zone-layout { display:none; }
+    body.sx-open main.zone-layout { grid-template-columns:minmax(0,1fr); max-width:1680px; padding-top:10px; }
+    body.sx-open .mobile-switch { display:none !important; }
+    body.sx-open .panel-wrapper.sx-off { display:none !important; }
+    body.sx-open .panel-wrapper.m-hidden:not(.sx-off) { display:flex; }
+    body.sx-open .scroller-tabs, body.sx-open .panel-card-head { display:none; }
+    body.sx-open .controls-row { margin-top:0; }
+    body.sx-open .q-feed { max-height:none; overflow:visible; display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr)); align-items:start; }
+    body.sx-open .q-card-item { animation:sxUp .5s cubic-bezier(.2,.8,.2,1) both; }
+    body.sx-open .q-card-item:nth-child(-n+16) { animation-delay:calc(var(--qi,0) * 40ms); }
+    body.sx-open .q-card-item:hover { transform:translateY(-2px); }
+    .sx-fade { animation:sxFade .45s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes sxUp { from { opacity:0; transform:translateY(22px); } to { opacity:1; transform:none; } }
+    @keyframes sxPop { from { opacity:0; transform:scale(.5) rotate(-20deg); } to { opacity:1; transform:none; } }
+    @keyframes sxFade { from { opacity:0; transform:translateY(14px); filter:blur(6px); } to { opacity:1; transform:none; filter:none; } }
+    ::view-transition-old(root) { animation:.28s ease both sxOut; } ::view-transition-new(root) { animation:.42s cubic-bezier(.2,.8,.2,1) both sxFade; }
+    @keyframes sxOut { to { opacity:0; transform:scale(.985); } }
+
+    @media (max-width: 760px) {
+      .sx-head { grid-template-columns:auto minmax(0,1fr); gap:18px; } .sx-ring { grid-column:1 / -1; width:96px; height:96px; margin-bottom:24px; }
+      .sx-bigico { width:72px; height:72px; border-radius:22px; font-size:36px; }
+      .sx-page { padding-top:96px; } .sx-grid { grid-template-columns:minmax(0,1fr); gap:12px; } .sx-card { min-height:0; border-radius:24px; }
+      .sx-card h3 { margin-top:6px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sx-card, .sx-card.in { opacity:1; transform:none; transition:none; }
+      .sx-bigico, .sx-head h2, .sx-head p, .sx-ring, .sx-cats button, body.sx-open .q-card-item, .sx-fade { animation:none; }
+      ::view-transition-old(root), ::view-transition-new(root) { animation:none; }
+    }
+  .ans-txt{display:block;white-space:pre-line;line-height:1.6}
+</style>
+</head>
+<body>
+  <!-- === LOGIN (EYUF ZONE) === -->
+  <style>
+    html.gz-lock, html.gz-lock body { overflow:hidden; }
+    .gz { position:fixed; inset:0; z-index:200; display:grid; grid-template-columns:1.05fr 1fr; background:#f1f1f1;
+      font-family:"Inter Tight",Inter,Arial,sans-serif; color:#0d0d0d; transition:opacity .45s ease, visibility .45s; }
+    .gz.out { opacity:0; visibility:hidden; pointer-events:none; }
+    .gz-side { position:relative; overflow:hidden; background:var(--blue,#1020ff); color:#fff; padding:clamp(28px,5vw,64px); display:flex; flex-direction:column; justify-content:space-between; }
+    .gz-side::before { content:""; position:absolute; inset:0; background-image:radial-gradient(rgba(255,255,255,.22) 1.2px, transparent 1.6px); background-size:22px 22px;
+      -webkit-mask-image:linear-gradient(160deg,#000 10%,transparent 75%); mask-image:linear-gradient(160deg,#000 10%,transparent 75%); }
+    .gz-side > * { position:relative; }
+    .gz-brand { display:inline-flex; align-items:center; gap:12px; font-weight:600; font-size:18px; letter-spacing:-.02em; }
+    .gz-logo { width:42px; height:42px; border-radius:12px; background:#fff; color:var(--blue,#1020ff); display:grid; place-items:center; font-weight:800; font-size:15px; }
+    .gz-big { font-size:clamp(34px,4.6vw,64px); line-height:1.02; letter-spacing:-.045em; font-weight:600; max-width:12ch; }
+    .gz-big span { color:rgba(255,255,255,.55); }
+    .gz-facts { display:flex; gap:28px; flex-wrap:wrap; font-size:14px; color:rgba(255,255,255,.75); }
+    .gz-facts b { display:block; color:#fff; font-size:28px; letter-spacing:-.03em; font-weight:600; }
+    .gz-main { display:grid; place-items:center; padding:24px; background-image:radial-gradient(#d4d4d4 1px, transparent 1.2px); background-size:22px 22px; }
+    .gz-card { width:min(420px,100%); background:#fff; border-radius:28px; padding:34px 30px 26px; box-shadow:0 30px 80px rgba(0,0,0,.08); }
+    .gz-card h1 { font-size:32px; letter-spacing:-.035em; font-weight:600; margin:0 0 6px; }
+    .gz-card > p { color:#6b6b6b; font-size:15px; line-height:1.5; margin:0 0 24px; }
+    .gz-f { display:block; margin-bottom:14px; }
+    .gz-f span { display:block; font-size:13px; font-weight:600; color:#444; margin-bottom:6px; }
+    .gz-in { position:relative; }
+    .gz-in input { width:100%; height:52px; border:1.5px solid #e2e2e2; border-radius:16px; padding:0 16px; font:500 16px "Inter Tight",Inter,Arial,sans-serif;
+      background:#fafafa; color:#0d0d0d; outline:none; transition:border-color .2s, background .2s, box-shadow .2s; }
+    .gz-in input:focus { border-color:var(--blue,#1020ff); background:#fff; box-shadow:0 0 0 4px rgba(16,32,255,.1); }
+    .gz-eye { position:absolute; right:6px; top:6px; width:40px; height:40px; border:none; background:none; border-radius:12px; cursor:pointer; color:#777; display:grid; place-items:center; }
+    .gz-eye:hover { background:#f0f0f0; color:#111; }
+    .gz-btn { width:100%; height:56px; margin-top:8px; border:none; border-radius:999px; background:var(--blue,#1020ff); color:#fff; cursor:pointer;
+      font:600 16.5px "Inter Tight",Inter,Arial,sans-serif; display:flex; align-items:center; justify-content:center; gap:10px; transition:background .2s, transform .15s; }
+    .gz-btn:hover { background:var(--blue2,#3341ff); } .gz-btn:active { transform:scale(.985); }
+    .gz-btn:disabled { opacity:.6; cursor:default; }
+    .gz-btn.ghost { background:#f0f0f0; color:#111; } .gz-btn.ghost:hover { background:#e6e6e6; }
+    .gz-err { display:none; margin:4px 0 10px; padding:11px 14px; border-radius:14px; background:#fff1f1; color:#a01818; font-size:14px; line-height:1.45; }
+    .gz-err.on { display:block; animation:gzShake .35s; }
+    @keyframes gzShake { 25% { transform:translateX(-5px); } 75% { transform:translateX(5px); } }
+    .gz-note { margin-top:18px; padding-top:16px; border-top:1px solid #eee; font-size:13px; color:#888; line-height:1.5; display:flex; gap:10px; }
+    .gz-note svg { flex:none; margin-top:1px; color:var(--blue,#1020ff); }
+    .gz-load { display:none; text-align:center; padding:18px 0 6px; }
+    .gz-card.loading form, .gz-card.loading .gz-note, .gz-card.loading > p, .gz-card.loading h1 { display:none; }
+    .gz-card.loading .gz-load { display:block; }
+    .gz-ring { width:54px; height:54px; margin:0 auto 16px; border-radius:50%; border:4px solid #e8e9ff; border-top-color:var(--blue,#1020ff); animation:gzSpin .8s linear infinite; }
+    @keyframes gzSpin { to { transform:rotate(360deg); } }
+    .gz-load b { display:block; font-size:18px; font-weight:600; letter-spacing:-.02em; }
+    .gz-load small { color:#888; font-size:14px; }
+    .gz-load .gz-btn { margin-top:18px; display:none; }
+    .gz-load.failed .gz-ring { display:none; } .gz-load.failed .gz-btn { display:flex; }
+    /* sahifadagi foydalanuvchi tugmasi */
+    .gz-user { position:relative; }
+    .gz-av { width:42px; height:42px; border-radius:50%; border:none; background:#fff; color:var(--blue,#1020ff); font:700 14px "Inter Tight",Inter,Arial,sans-serif; cursor:pointer; position:relative; }
+    .gz-av i { position:absolute; right:0; bottom:0; width:11px; height:11px; border-radius:50%; background:#22c55e; border:2px solid #3c3c3c; }
+    .gz-av i.wait { background:#f59e0b; } .gz-av i.off { background:#ef4444; }
+    .gz-menu { position:absolute; right:0; top:calc(100% + 10px); width:250px; background:#fff; color:#111; border-radius:20px; padding:16px; box-shadow:0 20px 60px rgba(0,0,0,.2);
+      font-family:"Inter Tight",Inter,Arial,sans-serif; }
+    .gz-menu[hidden] { display:none; }
+    .gz-menu b { display:block; font-size:16px; letter-spacing:-.02em; } .gz-menu small { color:#888; font-size:13px; display:block; margin-top:2px; }
+    .gz-menu .gz-sync { margin:12px 0; font-size:13px; color:#555; background:#f6f6f6; border-radius:12px; padding:9px 11px; }
+    .gz-menu button { width:100%; height:42px; border-radius:999px; border:1px solid #e2e2e2; background:#fff; font:600 14px "Inter Tight",Inter,Arial,sans-serif; cursor:pointer; }
+    .gz-menu button:hover { border-color:#ef4444; color:#ef4444; }
+    @media (max-width:860px) {
+      .gz { grid-template-columns:1fr; grid-template-rows:auto 1fr; overflow-y:auto; }
+      .gz-side { padding:22px 22px 26px; gap:18px; } .gz-big { font-size:30px; max-width:none; } .gz-facts { display:none; }
+      .gz-main { align-items:start; padding:20px 14px 40px; } .gz-card { padding:28px 22px 22px; }
+    }
+    @media (prefers-reduced-motion:reduce) { .gz, .gz-err.on { transition:none; animation:none; } .gz-ring { animation-duration:2s; } }
+  </style>
+  <div class="gz" id="gz" role="dialog" aria-modal="true" aria-labelledby="gzTitle">
+    <aside class="gz-side">
+      <div class="gz-brand"><span class="gz-logo">EY</span>EYUF ZONE</div>
+      <div class="gz-big">Har bir savol muhim. <span>Suhbatga birga tayyorlanamiz.</span></div>
+      <div class="gz-facts"><div><b>4 300+</b>savol va javob</div><div><b>48</b>soha va hudud</div><div><b>2 daq</b>simulyator</div></div>
+    </aside>
+    <main class="gz-main">
+      <div class="gz-card loading" id="gzCard">
+        <h1 id="gzTitle">Kirish</h1>
+        <p>Portal faqat kurs qatnashchilari uchun. Login va parolni kurs administratoridan olasiz.</p>
+        <form id="gzForm" novalidate>
+          <div class="gz-err" id="gzErr" role="alert"></div>
+          <label class="gz-f"><span>Login</span><div class="gz-in"><input id="gzLogin" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></div></label>
+          <label class="gz-f"><span>Parol</span><div class="gz-in"><input id="gzPass" name="password" type="password" autocomplete="current-password" required>
+            <button type="button" class="gz-eye" id="gzEye" aria-label="Parolni ko'rsatish"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></label>
+          <button class="gz-btn" id="gzSubmit">Kirish <span aria-hidden="true">→</span></button>
+        </form>
+        <div class="gz-note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <span>Har bir akkaunt shaxsiy va qurilmalar soni cheklangan. Login va parolingizni boshqalarga bermang.</span></div>
+        <div class="gz-load" id="gzLoad" aria-live="polite"><div class="gz-ring"></div><b id="gzLoadT">Tekshirilmoqda…</b><small id="gzLoadS">Bir necha soniya</small>
+          <button class="gz-btn ghost" id="gzRetry" type="button">Qayta urinish</button></div>
+      </div>
+    </main>
+  </div>
+  <script>
+  (function () {
+    const API = "https://eyuf-api.yudlashevakamila.workers.dev";
+    const $ = (id) => document.getElementById(id);
+    const LS = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                 set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
+                 del: (k) => { try { localStorage.removeItem(k); } catch (e) {} } };
+    document.documentElement.classList.add("gz-lock");
+
+    let device = LS.get("eyuf_device");
+    if (!device || device.length < 8) {
+      device = (crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join(""));
+      LS.set("eyuf_device", device);
+    }
+    let token = LS.get("eyuf_token"), user = null, started = false;
+
+    class ApiError extends Error { constructor(msg, status, code) { super(msg); this.status = status; this.code = code; } }
+    async function api(path, opts = {}) {
+      const headers = { ...(opts.body ? { "Content-Type": "application/json" } : {}), ...(token ? { Authorization: "Bearer " + token } : {}) };
+      let r;
+      try { r = await fetch(API + path, { method: opts.method || "GET", headers, body: opts.body ? JSON.stringify(opts.body) : undefined, keepalive: !!opts.keepalive }); }
+      catch (e) { throw new ApiError("Serverga ulanib bo'lmadi. Internet aloqasini tekshiring.", 0, "network"); }
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new ApiError(data.error || "Xatolik yuz berdi.", r.status, data.code);
+      return data;
+    }
+
+    // ---------- savollar keshi (IndexedDB) ----------
+    const idb = () => new Promise((res, rej) => { const q = indexedDB.open("eyuf", 1); q.onupgradeneeded = () => q.result.createObjectStore("kv"); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+    async function cacheGet(k) { try { const db = await idb(); return await new Promise((res) => { const q = db.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); } catch (e) { return null; } }
+    async function cacheSet(k, v) { try { const db = await idb(); db.transaction("kv", "readwrite").objectStore("kv").put(v, k); } catch (e) {} }
+    async function cacheClear() { try { const db = await idb(); db.transaction("kv", "readwrite").objectStore("kv").clear(); } catch (e) {} }
+
+    // ---------- ekran holatlari ----------
+    const card = $("gzCard"), err = $("gzErr"), load = $("gzLoad");
+    function showForm(msg) {
+      card.classList.remove("loading"); load.classList.remove("failed");
+      err.textContent = msg || ""; err.classList.toggle("on", !!msg);
+      if (msg) { err.style.animation = "none"; void err.offsetWidth; err.style.animation = ""; }
+      $("gzSubmit").disabled = false;
+      setTimeout(() => ($("gzLogin").value ? $("gzPass") : $("gzLogin")).focus(), 50);
+    }
+    function showLoad(t, s) { card.classList.add("loading"); load.classList.remove("failed"); $("gzLoadT").textContent = t; $("gzLoadS").textContent = s || ""; }
+    function showFail(msg) { card.classList.add("loading"); load.classList.add("failed"); $("gzLoadT").textContent = "Ulanishda muammo"; $("gzLoadS").textContent = msg; }
+    function lockOut(msg) {
+      token = null; LS.del("eyuf_token"); cacheClear();
+      if (started) { try { sessionStorage.setItem("eyuf_msg", msg || ""); } catch (e) {} location.reload(); return; }
+      $("gz").classList.remove("out"); document.documentElement.classList.add("gz-lock"); showForm(msg);
+    }
+
+    $("gzEye").onclick = () => { const p = $("gzPass"); p.type = p.type === "password" ? "text" : "password"; };
+    $("gzRetry").onclick = () => boot();
+    $("gzForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const login = $("gzLogin").value.trim(), password = $("gzPass").value;
+      if (!login || !password) return showForm("Login va parolni kiriting.");
+      $("gzSubmit").disabled = true; showLoad("Kirilmoqda…", "");
+      try {
+        const r = await api("/auth/login", { method: "POST", body: { login, password, device } });
+        token = r.token; LS.set("eyuf_token", token); user = r.user; $("gzPass").value = "";
+        await enter();
+      } catch (e2) { showForm(e2.message); }
+    };
+
+    // ---------- progress sinxronlash ----------
+    // p.l = { savolId: vaqt (o'rganildi) yoki -vaqt (belgi olindi) }; boshqa bo'limlar (fc, st) uchun yozuvlarda .t vaqt
+    function merge(a, b) {
+      const out = { ...a, ...b }, la = (a && a.l) || {}, lb = (b && b.l) || {}, l = { ...la };
+      for (const k in lb) if (!l[k] || Math.abs(lb[k]) >= Math.abs(l[k])) l[k] = lb[k];
+      out.l = l;
+      for (const key of ["fc", "st"]) {
+        const xa = (a && a[key]) || {}, xb = (b && b[key]) || {}, x = { ...xa };
+        for (const k in xb) if (!x[k] || (xb[k] && (xb[k].t || 0) >= (x[k].t || 0))) x[k] = xb[k];
+        if (Object.keys(x).length) out[key] = x;
+      }
+      return out;
+    }
+    const SYNC = { prog: { l: {} }, dirty: false, timer: null, state: "ok", listeners: [] };
+    const localKey = () => "eyuf_prog_" + user.id;
+    function setState(s) {
+      SYNC.state = s;
+      const dot = document.querySelector(".gz-av i"); if (dot) dot.className = s === "ok" ? "" : s === "wait" ? "wait" : "off";
+      const t = $("gzSyncT"); if (t) t.textContent = s === "ok" ? "✓ Natijangiz serverda saqlangan" : s === "wait" ? "Saqlanmoqda…" : "Internet yo'q: natija qurilmada turibdi, keyin saqlanadi";
+    }
+    function persistLocal() { LS.set(localKey(), JSON.stringify({ p: SYNC.prog, dirty: SYNC.dirty })); }
+    async function push() {
+      clearTimeout(SYNC.timer); SYNC.timer = null;
+      if (!SYNC.dirty || !token) return;
+      setState("wait");
+      try {
+        const r = await api("/progress", { method: "PUT", body: { data: SYNC.prog } });
+        SYNC.prog = merge(r.data, SYNC.prog); SYNC.dirty = false; persistLocal(); setState("ok");
+      } catch (e) {
+        if (e.status === 401 || e.status === 403) return lockOut(e.message);
+        setState("off"); SYNC.timer = setTimeout(push, 30000);
+      }
+    }
+    function schedule() { SYNC.dirty = true; persistLocal(); setState("wait"); clearTimeout(SYNC.timer); SYNC.timer = setTimeout(push, 1500); }
+    window.EYUF_SYNC = {
+      initial() { const o = {}; for (const k in SYNC.prog.l) if (SYNC.prog.l[k] > 0) o[k] = 1; return o; },
+      saved(learned) {
+        const t = Date.now(), l = SYNC.prog.l; let ch = false;
+        for (const k in learned) if (learned[k] && !(l[k] > 0)) { l[k] = t; ch = true; }
+        for (const k in l) if (l[k] > 0 && !learned[k]) { l[k] = -t; ch = true; }
+        if (ch) schedule();
+      },
+      get(key) { return SYNC.prog[key] || {}; },
+      put(key, id, val) { (SYNC.prog[key] = SYNC.prog[key] || {})[id] = { ...val, t: Date.now() }; schedule(); },
+      flush: push,
+    };
+    addEventListener("pagehide", () => { if (SYNC.dirty && token) { persistLocal(); api("/progress", { method: "PUT", body: { data: SYNC.prog }, keepalive: true }).catch(() => {}); } });
+    addEventListener("online", () => { if (SYNC.dirty) push(); });
+
+    async function loadProgress() {
+      let local = null; try { local = JSON.parse(LS.get(localKey()) || "null"); } catch (e) {}
+      const server = (await api("/progress")).data || {};
+      SYNC.prog = merge(server, (local && local.dirty) ? local.p : {});
+      SYNC.dirty = !!(local && local.dirty);
+      // eski versiyadagi (login'gacha) "Yod oldim" belgilarini bir marta akkauntga o'tkazish
+      let old = null; try { old = JSON.parse(LS.get("eyuf_learned") || "null"); } catch (e) {}
+      if (old && typeof old === "object") {
+        for (const k in old) if (old[k] && !SYNC.prog.l[k]) { SYNC.prog.l[k] = 1; SYNC.dirty = true; }
+        LS.del("eyuf_learned");
+      }
+      persistLocal();
+    }
+
+    // ---------- kirish va saytni ishga tushirish ----------
+    async function enter() {
+      showLoad("Savollar yuklanmoqda…", "Birinchi marta biroz vaqt olishi mumkin");
+      const me = await api("/me");
+      user = me.user;
+      let cached = await cacheGet("content");
+      let content = cached && cached.version === me.content_version && cached.data;
+      const [c] = await Promise.all([content ? Promise.resolve(null) : api("/content"), loadProgress()]);
+      if (c) { content = { mut: c.mut, man: c.man }; cacheSet("content", { version: c.version, data: content }); }
+      start(content);
+    }
+    function start(content) {
+      window.EYUF = { content, user, api };
+      const src = $("eyufApp").textContent;
+      const s = document.createElement("script");
+      s.textContent = src;
+      document.body.appendChild(s);
+      started = true;
+      addUserButton();
+      $("gz").classList.add("out"); document.documentElement.classList.remove("gz-lock");
+      if (SYNC.dirty) push(); else setState("ok");
+      setInterval(check, 5 * 60 * 1000);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+      document.dispatchEvent(new CustomEvent("eyuf:ready"));
+    }
+    let lastCheck = Date.now();
+    async function check() {
+      if (Date.now() - lastCheck < 60000) return; lastCheck = Date.now();
+      try { await api("/me"); } catch (e) { if (e.status === 401 || e.status === 403) lockOut(e.message); }
+    }
+    function addUserButton() {
+      const nav = document.querySelector(".mx-nav"); if (!nav) return;
+      const name = user.name || user.login, ini = name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+      const box = document.createElement("div"); box.className = "gz-user";
+      box.innerHTML = `<button class="gz-av" aria-label="Akkaunt" aria-expanded="false"><span></span><i></i></button>
+        <div class="gz-menu" hidden><b></b><small></small><div class="gz-sync" id="gzSyncT"></div><button type="button">Chiqish</button></div>`;
+      box.querySelector(".gz-av span").textContent = ini;
+      box.querySelector(".gz-menu b").textContent = name;
+      box.querySelector(".gz-menu small").textContent = "@" + user.login + (user.expires_at ? " · " + new Date(user.expires_at).toLocaleDateString("uz-UZ") + " gacha" : "");
+      const av = box.querySelector(".gz-av"), menu = box.querySelector(".gz-menu");
+      av.onclick = (e) => { e.stopPropagation(); menu.hidden = !menu.hidden; av.setAttribute("aria-expanded", !menu.hidden); };
+      document.addEventListener("click", (e) => { if (!box.contains(e.target)) menu.hidden = true; });
+      menu.querySelector("button").onclick = async () => {
+        await push().catch(() => {});
+        try { await api("/auth/logout", { method: "POST" }); } catch (e) {}
+        LS.del(localKey()); lockOut("");
+      };
+      nav.appendChild(box); setState(SYNC.state);
+    }
+
+    async function boot() {
+      let msg = ""; try { msg = sessionStorage.getItem("eyuf_msg") || ""; sessionStorage.removeItem("eyuf_msg"); } catch (e) {}
+      if (!token) return showForm(msg);
+      showLoad("Tekshirilmoqda…", "");
+      try { await enter(); }
+      catch (e) {
+        if (e.status === 401 || e.status === 403) lockOut(e.message);
+        else showFail(e.message);
+      }
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+  })();
+  </script>
+  <!-- === /LOGIN === -->
+
+  <!-- HEADER -->
+  <header class="mx-head">
+    <a class="mx-pill mx-brand" href="#top" aria-label="EYUF ZONE bosh sahifa"><span class="mx-logo">EY</span><span>EYUF ZONE</span></a>
+    <nav class="mx-pill mx-nav" aria-label="Asosiy menyu">
+      <button class="mx-ic blue" onclick="openSim()" aria-label="Simulyatorni ochish" title="2 daqiqalik simulyator"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg></button>
+      <a class="mx-ic" href="#baza" aria-label="Savollar bazasi" title="Savollar bazasi"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
+      <a class="mx-menu" href="#jarayon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h16M4 15h16"/></svg><span>Qanday ishlaydi</span></a>
+    </nav>
+    <span class="mx-hidden" id="totalMasterBadge"></span>
+  </header>
+
+  <!-- HERO -->
+  <section class="mx-hero" id="top">
+    <canvas class="mx-wave" id="waveCanvas" aria-hidden="true"></canvas>
+    <div class="mx-hero-in">
+      <div class="mx-meta"><span><i class="mx-dot green"></i>2027 tanloviga tayyorgarlik</span><span>El-yurt umidi jamg'armasi</span><span id="tashClock">--:-- Toshkentda</span></div>
+      <h2 class="mx-h1">Har bir savol muhim. <span class="mx-grey">Suhbatga tayyorlanish uchun savollar, tayyor javoblar va real vaqtli simulyator.</span></h2>
+      <div class="mx-cta">
+        <a class="mx-btn blue" href="#baza"><span><b>Tayyorlanishni boshlash</b><small>Akkauntingizda saqlanadi</small></span><i class="mx-arrow">→</i></a>
+        <button class="mx-btn ghost" onclick="openSim()"><span><b>Simulyatorni sinash</b></span><i class="mx-arrow dark">→</i></button>
+      </div>
+    </div>
+    <div class="mx-word" aria-hidden="true">EYUF ZONE</div>
+  </section>
+
+  <!-- QORONG'I BO'LIM -->
+  <section class="mx-dark" id="haqida">
+    <div class="mx-wrap">
+      <h2 class="mx-statement">Savollarni o'qing, javobni o'rganing va vaqtga qarab gapirishni mashq qiling. <span class="mx-blue">Bitta portalda: birinchi savoldan suhbat kunigacha,</span> hech narsa yo'qolmaydi.</h2>
+      <div class="mx-cards">
+        <div class="mx-card big">
+          <div class="mx-badge"><span>EY</span></div>
+          <div class="mx-bignum"><b id="stTotal">4000+</b><span>savol va javob bitta joyda</span></div>
+          <h3>Bitta baza. <span class="mx-grey">Birinchi savoldan suhbat kunigacha.</span></h3>
+        </div>
+        <div class="mx-card"><span class="mx-n">01</span><h3>Mutaxassislik. <span class="mx-grey"><b id="stMut">34</b> soha bo'yicha.</span></h3><p>Har bir soha toifalarga ajratilgan: asosiy tushunchalar, nazariyalar, amaliy vaziyatlar va statistika.</p>
+          <svg class="mx-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="18" y="4" width="12" height="9" rx="2"/><rect x="5" y="34" width="12" height="9" rx="2"/><rect x="31" y="34" width="12" height="9" rx="2"/><path d="M24 13v10M11 34v-6h26v6"/></svg></div>
+        <div class="mx-card"><span class="mx-n">02</span><h3>Ma'naviyat. <span class="mx-grey"><b id="stMan">14</b> hudud va bo'lim.</span></h3><p>Viloyatlar tarixi, davlat ramzlari, Konstitutsiya va EYUF rasmiy dasturi savollari.</p>
+          <svg class="mx-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M24 4 40 10v12c0 11-7 18-16 22C15 40 8 33 8 22V10z"/><path d="m17 24 5 5 9-10"/></svg></div>
+        <div class="mx-card"><span class="mx-n">03</span><h3>Simulyator. <span class="mx-grey">2 daqiqa, xuddi suhbatdagidek.</span></h3><p>Tasodifiy savol, taymer va javobni tekshirish. Bosim ostida gapirishni o'rganing.</p>
+          <svg class="mx-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="24" cy="26" r="16"/><path d="M24 18v8l5 4M18 4h12"/></svg></div>
+        <div class="mx-card"><span class="mx-n">04</span><h3>Natijangiz. <span class="mx-grey"><b id="stLearned">0</b> ta savol yod olindi.</span></h3><p>"Yod oldim" belgisi akkauntingizda saqlanadi, istalgan qurilmangizdan davom etasiz. Faqat o'rganilmaganlarni ko'rsatib takrorlang.</p>
+          <svg class="mx-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 40h36M10 32l9-9 7 6 14-15"/><path d="M33 14h7v7"/></svg></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QANDAY ISHLAYDI -->
+  <section class="mx-dark mx-steps" id="jarayon">
+    <svg class="mx-arc" viewBox="0 0 400 800" aria-hidden="true"><circle cx="-260" cy="400" r="560" fill="none" stroke="#3a3a3a" stroke-width="1.5"/></svg>
+    <div class="mx-arc-dots" id="arcDots"></div>
+    <div class="mx-steps-head"><span class="mx-label"><i class="mx-dot"></i>Qanday ishlaydi</span><span class="mx-steps-sub">Birinchi savoldan suhbat kunigacha.</span><span class="mx-count"><b id="stepNo">01</b> / 04</span></div>
+    <div class="mx-steps-body">
+      <div class="mx-step-text" id="stepText" aria-live="polite"></div>
+      <canvas class="mx-cloud" id="cloudCanvas" aria-hidden="true"></canvas>
+    </div>
+    <div class="mx-step-nav"><button class="mx-round" onclick="goStep(-1)" aria-label="Oldingi qadam">←</button><button class="mx-round" onclick="goStep(1)" aria-label="Keyingi qadam">→</button></div>
+  </section>
+
+  <section class="mx-base-head" id="baza">
+    <div class="mx-row"><span class="mx-label"><i class="mx-dot"></i>Savollar bazasi</span><span class="mx-count" id="baseCount"></span></div>
+    <h2 class="mx-h2">Sohangizni tanlang. <span class="mx-grey">Har bir soha alohida sahifada: toifalar, qidiruv, javoblar va natijangiz.</span></h2>
+  </section>
+
+  <section class="sx-wrap" id="sohalar" aria-label="Sohalar ro'yxati">
+    <div class="sx-tools">
+      <label class="sx-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="sxFind" type="search" placeholder="Soha yoki hududni qidiring..." aria-label="Soha qidirish"></label>
+      <div class="sx-seg" role="tablist" aria-label="Turi"><button class="on" data-g="all">Hammasi</button><button data-g="mut">Mutaxassislik</button><button data-g="man">Ma'naviyat</button></div>
+    </div>
+    <div id="sxGroups"></div>
+  </section>
+
+  <section class="sx-page" id="sohaPage" hidden aria-live="polite">
+    <a class="sx-back" href="#sohalar"><i>←</i>Barcha sohalar</a>
+    <div class="sx-head">
+      <div class="sx-bigico" id="sxIco"></div>
+      <div><h2 id="sxName"></h2><p id="sxMeta"></p></div>
+      <div class="sx-ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="sxRingFg" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><b id="sxPct">0%</b><small>yod olindi</small></div>
+    </div>
+    <div class="sx-cats" id="sxCats" role="tablist" aria-label="Toifalar"></div>
+  </section>
+
+  <main class="zone-layout">
+
+    <!-- Telefon uchun ustun almashtirgich -->
+    <div class="mobile-switch" role="tablist" aria-label="Bo'lim tanlash">
+      <button id="mSwMan" class="on-amber" onclick="showPanel('man')">🏛️ Ma'naviyat</button>
+      <button id="mSwMut" onclick="showPanel('mut')">💼 Mutaxassislik</button>
+    </div>
+
+    <!-- CHAP USTUN: MA'NAVIYAT & VILOYATLAR -->
+    <section class="panel-wrapper" id="panelMan" aria-label="Ma'naviyat va viloyatlar">
+      <div class="panel-card">
+        <div class="panel-card-head">
+          <div class="panel-title-text amber"><span>🏛️</span><span>Ma'naviyat & Viloyatlar</span></div>
+          <span class="panel-chip amber" id="manCountBadge"></span>
+        </div>
+        <div class="scroller-tabs" id="manTabs"></div>
+        <div class="controls-row">
+          <div class="search-input-wrap">
+            <svg class="search-icon-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="search" id="manSearch" class="search-field" oninput="render('man')" placeholder="Viloyat yoki tarixiy savolni qidiring..." aria-label="Ma'naviyat savollarini qidirish">
+          </div>
+          <button class="btn-expand-all" onclick="toggleAll('man')" id="manToggleAll">Hammasini ochish</button>
+        </div>
+        <div class="opt-row">
+          <label><input type="checkbox" id="manGlobal" onchange="render('man')"> Barcha hududlardan qidirish</label>
+          <label><input type="checkbox" id="manOnlyNew" onchange="render('man')"> Faqat o'rganilmaganlar</label>
+          <label><input type="checkbox" id="manOnlyAns" onchange="render('man')"> Faqat javobi borlar</label>
+        </div>
+        <div class="progress-line amber"><div id="manProg"></div></div>
+        <div class="progress-text" id="manProgText"></div>
+      </div>
+      <div class="q-feed" id="manList"></div>
+    </section>
+
+    <!-- O'NG USTUN: MUTAXASSISLIK -->
+    <section class="panel-wrapper" id="panelMut" aria-label="Mutaxassislik savollari">
+      <div class="panel-card">
+        <div class="panel-card-head">
+          <div class="panel-title-text blue"><span>💼</span><span id="mutTitle">Mutaxassislik Savollari</span></div>
+          <span class="panel-chip blue" id="mutCountBadge"></span>
+        </div>
+        <div class="scroller-tabs" id="mutTabs"></div>
+        <div class="controls-row">
+          <div class="search-input-wrap">
+            <svg class="search-icon-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="search" id="mutSearch" class="search-field" oninput="render('mut')" placeholder="Mutaxassislik savoli yoki mavzuni qidiring..." aria-label="Mutaxassislik savollarini qidirish">
+          </div>
+          <button class="btn-expand-all" onclick="toggleAll('mut')" id="mutToggleAll">Hammasini ochish</button>
+        </div>
+        <div class="opt-row">
+          <label><input type="checkbox" id="mutGlobal" onchange="render('mut')"> Barcha sohalardan qidirish</label>
+          <label><input type="checkbox" id="mutOnlyNew" onchange="render('mut')"> Faqat o'rganilmaganlar</label>
+          <label><input type="checkbox" id="mutOnlyAns" onchange="render('mut')"> Faqat javobi borlar</label>
+        </div>
+        <div class="progress-line blue"><div id="mutProg"></div></div>
+        <div class="progress-text" id="mutProgText"></div>
+      </div>
+      <div class="q-feed" id="mutList"></div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="legend" style="justify-content:center">
+      <span><i class="ans-dot has"></i> Javobi bor</span>
+      <span><i class="ans-dot hint"></i> Javob rejasi bor</span>
+      <span><i class="ans-dot"></i> Javob hali qo'shilmagan</span>
+    </div>
+    <p style="margin-top:8px">O'rganish natijangiz faqat shu qurilmada saqlanadi.</p>
+  </footer>
+
+  <!-- SUHBAT SIMULYATORI -->
+  <div class="modal-backdrop" id="simModal" onclick="if(event.target===this) closeSim()">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="simTitle">
+      <div class="modal-head-bar">
+        <span class="modal-badge-tag" id="simTitle">EYUF ZONE • 2 Daqiqalik Suhbat Simulyatori</span>
+        <button class="btn-close-modal" onclick="closeSim()" aria-label="Yopish">✕</button>
+      </div>
+      <div class="timer-center">
+        <div class="timer-clock" id="simTimer" aria-live="polite">02:00</div>
+        <div class="timer-help" id="simHelp">2 daqiqa ichida javobingizni tahliliy bayon qiling</div>
+      </div>
+      <div class="sim-selector">
+        <button class="sim-sel-btn active" id="simSrc-both" onclick="setSimSource('both')">Aralash</button>
+        <button class="sim-sel-btn" id="simSrc-mut" onclick="setSimSource('mut')">Faqat Mutaxassislik</button>
+        <button class="sim-sel-btn" id="simSrc-man" onclick="setSimSource('man')">Faqat Ma'naviyat</button>
+        <button class="sim-sel-btn" id="simSrc-all" onclick="setSimSource('all')">Butun baza</button>
+      </div>
+      <div class="sim-context" id="simContext"></div>
+      <div class="sim-card-display" id="simQuestionText">Savol yuklanmoqda...</div>
+      <div class="sim-answer-box" id="simAnswer"></div>
+      <div class="modal-bottom-actions">
+        <button class="btn-next-sim" onclick="nextSimQuestion()">Boshqa savol olish</button>
+        <button class="btn-pause-sim" onclick="toggleSimAnswer()" id="simAnsBtn">Javobni ko'rish</button>
+        <button class="btn-pause-sim" onclick="toggleTimer()" id="timerBtn">To'xtatish</button>
+      </div>
+    </div>
+  </div>
+  <script type="text/plain" id="eyufApp">
+    const dbMut = EYUF.content.mut, dbMan = EYUF.content.man;
+    const DB = { man: dbMan, mut: dbMut };
+    const ST = {
+      man: { key: "eyuf_maxsus", allOpen: false, list: [] },
+      mut: { key: "biznes", allOpen: false, list: [] }
+    };
+    const COLOR = { man: "amber", mut: "blue" };
+
+    // --- yordamchi funksiyalar ---
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const norm = s => String(s || "").toLowerCase().replace(/[ʻʼ‘’`']/g, "'").replace(/\s+/g, " ");
+    function qid(item) { let h = 0; const s = item.q; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return "q" + (h >>> 0).toString(36); }
+    let learned = {};
+    learned = window.EYUF_SYNC ? EYUF_SYNC.initial() : {};
+    const saveLearned = () => { if (window.EYUF_SYNC) EYUF_SYNC.saved(learned); };
+
+    // --- umumiy son ---
+    const total = Object.values(DB).reduce((s, db) => s + Object.values(db).reduce((a, x) => a + x.questions.length, 0), 0);
+    document.getElementById("totalMasterBadge").textContent = `Jami: ${total.toLocaleString("en-US")} ta savol`;
+    document.getElementById("mutTitle").textContent = `Mutaxassislik Savollari (${Object.keys(dbMut).length} ta soha)`;
+
+    // --- tablar ---
+    function buildTabs(p) {
+      const box = document.getElementById(p + "Tabs");
+      box.innerHTML = Object.entries(DB[p]).map(([key, it]) =>
+        `<button class="tab-pill ${key === ST[p].key ? "active-" + COLOR[p] : ""}" data-key="${esc(key)}" onclick="selectTab('${p}','${esc(key)}')">
+          <span>${esc(it.icon)}</span> <span>${esc(it.name)} (${it.questions.length})</span></button>`).join("");
+    }
+    function selectTab(p, key) {
+      ST[p].key = key;
+      document.querySelectorAll(`#${p}Tabs .tab-pill`).forEach(b => b.classList.toggle("active-" + COLOR[p], b.dataset.key === key));
+      document.getElementById(p + "Global").checked = false;
+      render(p);
+    }
+
+    // --- ro'yxat ---
+    function render(p) {
+      const q = norm(document.getElementById(p + "Search").value.trim());
+      const global = document.getElementById(p + "Global").checked && q.length > 1;
+      const onlyNew = document.getElementById(p + "OnlyNew").checked;
+      const onlyAns = document.getElementById(p + "OnlyAns").checked;
+      const keys = global ? Object.keys(DB[p]) : [ST[p].key];
+      let list = [];
+      keys.forEach(k => DB[p][k].questions.forEach(it => list.push({ ...it, sec: k })));
+      if (q) list = list.filter(it => norm(it.q + " " + it.a + " " + it.hint + " " + it.cat).includes(q));
+      if (onlyNew) list = list.filter(it => !learned[qid(it)]);
+      if (onlyAns) list = list.filter(it => it.a || it.hint);
+      if (window.CATF && CATF[p] && !global) list = list.filter(it => (it.cat || "Umumiy") === CATF[p]);
+      ST[p].list = list;
+
+      const box = document.getElementById(p + "List");
+      const c = COLOR[p];
+      if (!list.length) {
+        box.innerHTML = `<div style="padding:32px;text-align:center;color:#64748b;font-size:13px;">Ushbu shartlar bo'yicha savollar topilmadi.</div>`;
+      } else {
+        box.innerHTML = list.map((it, i) => {
+          const done = !!learned[qid(it)];
+          const dot = it.a ? "has" : (it.hint ? "hint" : "");
+          let body;
+          if (it.a) body = `<strong>${p === "man" ? "Tarixiy ma'lumot va javob:" : "Javob:"}</strong><span class="ans-txt">${esc(it.a)}</span>` + (it.hint ? `<div style="margin-top:8px;color:#a78bfa">💡 ${esc(it.hint)}</div>` : "");
+          else if (it.hint) body = `<strong>Javobda nimalarni yoritish kerak:</strong>${esc(it.hint)}`;
+          else body = `Bu savolga javob hali qo'shilmagan. Mavzuni o'zingiz tayyorlang: ta'rif, misol, O'zbekiston tajribasi va shaxsiy fikr.`;
+          const drawerCls = it.a ? c + "-ans" : (it.hint ? "hint-ans" : "empty-ans");
+          return `<div class="q-card-item ${c}-border ${done ? "learned" : ""} ${ST[p].allOpen ? "expanded" : ""}" id="${p}-item-${i}">
+            <div class="q-clickable-head" role="button" tabindex="0" aria-expanded="${ST[p].allOpen}" onclick="toggleOne('${p}',${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleOne('${p}',${i})}">
+              <div class="q-badge-row">
+                <span><span class="q-tag-capsule ${c}">${esc(it.cat || "Umumiy")}</span>${global ? `<span class="q-sec-label">${esc(DB[p][it.sec].name)}</span>` : ""}</span>
+                <span class="q-meta-right"><i class="ans-dot ${dot}" title="${it.a ? "Javobi bor" : it.hint ? "Javob rejasi bor" : "Javob yo'q"}"></i><span class="q-number-label">#${i + 1}</span></span>
+              </div>
+              <div class="q-title-row"><div class="q-title-text">${esc(it.q)}</div><span class="q-chevron-icon">▼</span></div>
+            </div>
+            <div class="q-answer-drawer ${drawerCls} ${ST[p].allOpen ? "open" : ""}" id="${p}-ans-${i}">
+              ${body}
+              <div><button class="btn-learned ${done ? "on" : ""}" onclick="toggleLearned('${p}',${i})">${done ? "✓ O'rganildi" : "Yod oldim"}</button></div>
+            </div>
+          </div>`;
+        }).join("");
+      }
+      const label = global ? "Qidiruv natijasi" : DB[p][ST[p].key].name;
+      document.getElementById(p + "CountBadge").textContent = `${label}: ${list.length} ta`;
+      updateProgress(p);
+    }
+
+    function updateProgress(p) {
+      const qs = DB[p][ST[p].key].questions;
+      const n = qs.filter(it => learned[qid(it)]).length;
+      const pct = qs.length ? Math.round(n * 100 / qs.length) : 0;
+      document.getElementById(p + "Prog").style.width = pct + "%";
+      document.getElementById(p + "ProgText").textContent = `${DB[p][ST[p].key].name}: ${n} / ${qs.length} o'rganildi (${pct}%)`;
+    }
+
+    function toggleOne(p, i) {
+      const el = document.getElementById(`${p}-ans-${i}`), card = document.getElementById(`${p}-item-${i}`);
+      if (!el) return;
+      const open = el.classList.toggle("open");
+      card.classList.toggle("expanded", open);
+      card.querySelector(".q-clickable-head").setAttribute("aria-expanded", open);
+    }
+    function toggleAll(p) {
+      ST[p].allOpen = !ST[p].allOpen;
+      document.querySelectorAll(`#${p}List .q-answer-drawer`).forEach(el => el.classList.toggle("open", ST[p].allOpen));
+      document.querySelectorAll(`#${p}List .q-card-item`).forEach(el => el.classList.toggle("expanded", ST[p].allOpen));
+      document.getElementById(p + "ToggleAll").textContent = ST[p].allOpen ? "Hammasini yopish" : "Hammasini ochish";
+    }
+    function toggleLearned(p, i) {
+      const it = ST[p].list[i]; if (!it) return;
+      const id = qid(it);
+      if (learned[id]) delete learned[id]; else learned[id] = 1;
+      saveLearned();
+      const card = document.getElementById(`${p}-item-${i}`);
+      const done = !!learned[id];
+      card.classList.toggle("learned", done);
+      const b = card.querySelector(".btn-learned");
+      b.classList.toggle("on", done); b.textContent = done ? "✓ O'rganildi" : "Yod oldim";
+      updateProgress(p);
+    }
+
+    // --- telefon: ustun almashtirish ---
+    function showPanel(p) {
+      document.getElementById("panelMan").classList.toggle("m-hidden", p !== "man");
+      document.getElementById("panelMut").classList.toggle("m-hidden", p !== "mut");
+      document.getElementById("mSwMan").className = p === "man" ? "on-amber" : "";
+      document.getElementById("mSwMut").className = p === "mut" ? "on-blue" : "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // --- simulyator ---
+    let timerInt, sec = 120, isRunning = false, simSource = "both", simItem = null;
+    function openSim() {
+      document.getElementById("simModal").classList.add("open");
+      document.body.style.overflow = "hidden";
+      nextSimQuestion();
+    }
+    function closeSim() {
+      document.getElementById("simModal").classList.remove("open");
+      document.body.style.overflow = "";
+      clearInterval(timerInt); isRunning = false;
+    }
+    function setSimSource(src) {
+      simSource = src;
+      document.querySelectorAll(".sim-sel-btn").forEach(b => b.classList.toggle("active", b.id === "simSrc-" + src));
+      nextSimQuestion();
+    }
+    function simPool() {
+      const mutS = dbMut[ST.mut.key], manS = dbMan[ST.man.key];
+      if (simSource === "mut") return { pool: mutS.questions, ctx: mutS.name };
+      if (simSource === "man") return { pool: manS.questions, ctx: manS.name };
+      if (simSource === "all") return { pool: Object.values(DB).flatMap(db => Object.values(db).flatMap(s => s.questions)), ctx: "Butun baza" };
+      return { pool: mutS.questions.concat(manS.questions), ctx: `${mutS.name} + ${manS.name}` };
+    }
+    function nextSimQuestion() {
+      const { pool, ctx } = simPool();
+      simItem = pool[Math.floor(Math.random() * pool.length)] || null;
+      document.getElementById("simContext").textContent = "Manba: " + ctx;
+      document.getElementById("simQuestionText").textContent = simItem ? simItem.q : "Savol topilmadi.";
+      const box = document.getElementById("simAnswer");
+      box.classList.remove("open");
+      document.getElementById("simAnsBtn").textContent = "Javobni ko'rish";
+      box.textContent = simItem ? (simItem.a || (simItem.hint ? "Javob rejasi: " + simItem.hint : "Bu savolga javob hali qo'shilmagan.")) : "";
+      sec = 120; updateTimer(); startTimer();
+    }
+    function toggleSimAnswer() {
+      const open = document.getElementById("simAnswer").classList.toggle("open");
+      document.getElementById("simAnsBtn").textContent = open ? "Javobni yashirish" : "Javobni ko'rish";
+    }
+    function startTimer() {
+      clearInterval(timerInt); isRunning = true;
+      document.getElementById("timerBtn").textContent = "To'xtatish";
+      document.getElementById("simTimer").classList.remove("done");
+      document.getElementById("simHelp").textContent = "2 daqiqa ichida javobingizni tahliliy bayon qiling";
+      timerInt = setInterval(() => {
+        sec--; updateTimer();
+        if (sec <= 0) {
+          clearInterval(timerInt); isRunning = false;
+          document.getElementById("simTimer").classList.add("done");
+          document.getElementById("simHelp").textContent = "⏰ Vaqt tugadi! Javobni tekshiring yoki keyingi savolga o'ting.";
+          document.getElementById("timerBtn").textContent = "Qayta boshlash";
+        }
+      }, 1000);
+    }
+    function toggleTimer() {
+      if (sec <= 0) { sec = 120; updateTimer(); startTimer(); return; }
+      if (isRunning) { clearInterval(timerInt); isRunning = false; document.getElementById("timerBtn").textContent = "Davom ettirish"; }
+      else startTimer();
+    }
+    function updateTimer() {
+      const s = Math.max(sec, 0);
+      document.getElementById("simTimer").textContent = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+    }
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && document.getElementById("simModal").classList.contains("open")) closeSim(); });
+
+    // --- boshlash ---
+    buildTabs("man"); buildTabs("mut");
+    render("man"); render("mut");
+    if (window.matchMedia("(max-width: 1120px)").matches) showPanel("man");
+
+    // --- hero raqamlari ---
+    (function () {
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      set("stTotal", total.toLocaleString("en-US"));
+      set("stMut", Object.keys(dbMut).length);
+      set("stMan", Object.keys(dbMan).length);
+      const upd = () => set("stLearned", Object.values(learned).filter(Boolean).length);
+      upd(); window.addEventListener("click", () => setTimeout(upd, 0));
+    })();
+
+    // === MINIMAL DIZAYN: harakat va qadamlar ===
+    {
+      const RM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const BLUE = "16,32,255";
+      // Toshkent vaqti
+      const clk = document.getElementById("tashClock");
+      const tick = () => { try { clk.textContent = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Tashkent" }).format(new Date()) + " Toshkentda"; } catch (e) {} };
+      tick(); setInterval(tick, 20000);
+      const bc = document.getElementById("baseCount");
+      if (bc) bc.innerHTML = `<b>${Object.keys(dbMut).length + Object.keys(dbMan).length}</b> bo'lim`;
+
+      function fit(cv) { const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); cv.width = Math.max(1, r.width * d); cv.height = Math.max(1, r.height * d); const c = cv.getContext("2d"); c.setTransform(d, 0, 0, d, 0, 0); return { c, w: r.width, h: r.height }; }
+      function loop(cv, draw) {
+        let vis = true, g = fit(cv), t0 = performance.now();
+        const ro = new ResizeObserver(() => { g = fit(cv); if (RM) draw(g, 0); }); ro.observe(cv);
+        const io = new IntersectionObserver(e => { vis = e[0].isIntersecting; }); io.observe(cv);
+        if (RM) { draw(g, 0); return; }
+        const f = now => { if (vis && !document.hidden) draw(g, (now - t0) / 1000); requestAnimationFrame(f); };
+        requestAnimationFrame(f);
+      }
+
+      // Hero: nuqtali to'lqin lentalari
+      const wave = document.getElementById("waveCanvas");
+      if (wave) loop(wave, ({ c, w, h }, t) => {
+        c.clearRect(0, 0, w, h);
+        const s = w < 600 ? 8 : 7;
+        c.fillStyle = `rgb(${BLUE})`;
+        for (let x = 0; x < w; x += s) {
+          const u = x / w;
+          const c1 = h * (0.30 + 0.22 * Math.sin(u * 3.2 + t * 0.35) + 0.08 * Math.sin(u * 7 - t * 0.5));
+          const w1 = h * (0.07 + 0.05 * Math.sin(u * 4 + t * 0.4));
+          const c2 = h * (0.70 + 0.16 * Math.cos(u * 2.6 - t * 0.3));
+          const w2 = h * (0.05 + 0.04 * Math.cos(u * 5 + t * 0.45));
+          for (let y = 0; y < h; y += s) {
+            const d1 = Math.abs(y - c1) / w1, d2 = Math.abs(y - c2) / w2, d = Math.min(d1, d2);
+            if (d < 1) { const r = 1.1 + 1.3 * (1 - d) * (0.6 + 0.4 * Math.sin(x * 0.05 + y * 0.04 + t)); c.fillRect(x, y, r, r); }
+          }
+        }
+      });
+
+      // Qadamlar: zarrachalar buluti shakl o'zgartiradi
+      const STEPS = [
+        { k: "Bo'limni tanlang", p: "34 ta mutaxassislik va 14 ta hudud bo'limidan o'zingiznikini tanlang. Savollar toifalarga ajratilgan, kerakligini qidiruvda tez topasiz.", c: ["34 soha", "14 hudud", "Toifalar"] },
+        { k: "Javobni o'rganing", p: "Har bir savolni oching, tayyor javob yoki javob rejasini o'qing va o'rgangach \"Yod oldim\" deb belgilang.", c: ["Tayyor javob", "Javob rejasi", "Yod oldim"] },
+        { k: "Simulyatorda mashq", p: "Simulyator tasodifiy savol beradi va 2 daqiqa vaqt o'lchaydi. Ovoz chiqarib, tuzilgan javob berishni mashq qiling.", c: ["2 daqiqa", "Tasodifiy savol", "Taymer"] },
+        { k: "Suhbatga tayyor", p: "Faqat o'rganilmagan savollarni ko'rsatib takrorlang. Natijangiz akkauntingizda saqlanadi, suhbat kunigacha davom eting.", c: ["Takrorlash", "Natija", "Ishonch"] }
+      ];
+      const N = 1300, P = [];
+      for (let i = 0; i < N; i++) P.push({ x: Math.random(), y: Math.random(), tx: 0, ty: 0, b: Math.random() < 0.25 });
+      function shape(k) {
+        P.forEach((p, i) => {
+          const a = Math.random() * Math.PI * 2, q = i / N;
+          let x = 0.5, y = 0.5;
+          if (k === 0) { // ramka (ro'yxat oynasi)
+            const e = q * 4, side = Math.floor(e), f = e - side, j = (Math.random() - 0.5) * 0.035;
+            [x, y] = side === 0 ? [0.15 + f * 0.7, 0.2 + j] : side === 1 ? [0.85 + j, 0.2 + f * 0.6] : side === 2 ? [0.85 - f * 0.7, 0.8 + j] : [0.15 + j, 0.8 - f * 0.6];
+            if (p.b) { x = 0.3 + Math.random() * 0.4; y = 0.35 + Math.floor(Math.random() * 4) * 0.1 + (Math.random() - 0.5) * 0.02; }
+          } else if (k === 1) { // ochiq kitob
+            const side = i % 2 ? 1 : -1, u = Math.random(), v = Math.random();
+            x = 0.5 + side * u * 0.36; y = 0.3 + v * 0.42 + Math.sin(u * Math.PI) * -0.06 * side * 0 - u * u * 0.04 + 0.02;
+          } else if (k === 2) { // soat
+            if (q < 0.6) { const r = 0.32 + (Math.random() - 0.5) * 0.03; x = 0.5 + Math.cos(a) * r; y = 0.5 + Math.sin(a) * r; }
+            else if (q < 0.8) { const u = Math.random() * 0.22; x = 0.5; y = 0.5 - u; x += (Math.random() - 0.5) * 0.015; }
+            else { const u = Math.random() * 0.16; x = 0.5 + u; y = 0.5 + u * 0.4; y += (Math.random() - 0.5) * 0.015; }
+          } else { // tarqoq bulut
+            const r = Math.pow(Math.random(), 0.6) * 0.42; x = 0.5 + Math.cos(a) * r; y = 0.5 + Math.sin(a) * r * 0.9;
+          }
+          p.tx = x; p.ty = y;
+        });
+      }
+      let step = 0, auto;
+      const txt = document.getElementById("stepText"), no = document.getElementById("stepNo"), dots = document.getElementById("arcDots");
+      const sec = document.getElementById("jarayon"), arc = sec && sec.querySelector(".mx-arc");
+      dots.innerHTML = STEPS.map((s, i) => `<button class="mx-arc-dot" data-i="${i}" aria-label="Qadam ${i + 1}"><i></i><span>0${i + 1}</span></button>`).join("");
+      dots.querySelectorAll(".mx-arc-dot").forEach(b => b.addEventListener("click", () => setStep(+b.dataset.i)));
+      function placeDots() {
+        if (!arc || getComputedStyle(arc).display === "none") return;
+        const R = arc.getBoundingClientRect(), S = sec.getBoundingClientRect(), k = R.height / 800;
+        const cx = R.left - S.left + (-260) * k, cy = R.top - S.top + 400 * k, r = 560 * k;
+        dots.querySelectorAll(".mx-arc-dot").forEach((b, i) => {
+          const ang = (i - step) * 0.36;
+          b.style.left = (cx + Math.cos(ang) * r - 8) + "px"; b.style.top = (cy + Math.sin(ang) * r - 22) + "px";
+          b.style.opacity = Math.abs(i - step) > 2 ? 0 : 1; b.classList.toggle("on", i === step);
+        });
+      }
+      function setStep(i) {
+        step = (i + STEPS.length) % STEPS.length; const s = STEPS[step];
+        txt.innerHTML = `<small>Qadam 0${step + 1}</small><h3>${s.k}</h3><p>${s.p}</p><div class="mx-chips">${s.c.map(x => `<span>${x}</span>`).join("")}</div>`;
+        txt.style.animation = "none"; void txt.offsetWidth; txt.style.animation = "";
+        no.textContent = "0" + (step + 1); shape(step); placeDots();
+      }
+      window.goStep = d => { setStep(step + d); clearInterval(auto); };
+      setStep(0);
+      new ResizeObserver(placeDots).observe(sec);
+      if (!RM) auto = setInterval(() => setStep(step + 1), 6000);
+      P.forEach(p => { p.x = p.tx; p.y = p.ty; });
+
+      const cloud = document.getElementById("cloudCanvas");
+      if (cloud) loop(cloud, ({ c, w, h }, t) => {
+        c.clearRect(0, 0, w, h);
+        const m = Math.min(w, h), ox = (w - m) / 2, oy = (h - m) / 2;
+        for (const p of P) {
+          p.x += (p.tx - p.x) * 0.06; p.y += (p.ty - p.y) * 0.06;
+          const jx = RM ? 0 : Math.sin(t * 1.3 + p.tx * 40) * 0.004, jy = RM ? 0 : Math.cos(t * 1.1 + p.ty * 40) * 0.004;
+          c.fillStyle = p.b && step !== 1 ? "rgba(200,200,200,.55)" : `rgba(${BLUE},.95)`;
+          c.fillRect(ox + (p.x + jx) * m, oy + (p.y + jy) * m, 2, 2);
+        }
+      });
+    }
+
+    // === SOHA SAHIFALARI: ro'yxat, yo'naltirish va animatsiya ===
+    {
+      const RM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const slug = k => String(k).replace(/_/g, "-");
+      const ROUTE = {}; // "soha-aero" -> {p:"mut", key:"aero"}
+      Object.keys(dbMut).forEach(k => ROUTE["soha-" + slug(k)] = { p: "mut", key: k });
+      Object.keys(dbMan).forEach(k => ROUTE["hudud-" + slug(k)] = { p: "man", key: k });
+      const linkOf = (p, k) => "#" + (p === "mut" ? "soha-" : "hudud-") + slug(k);
+      const doneIn = qs => qs.filter(it => learned[qid(it)]).length;
+      let grp = "all";
+
+      function card(p, k, i) {
+        const s = DB[p][k], qs = s.questions, n = doneIn(qs), pct = qs.length ? Math.round(n * 100 / qs.length) : 0;
+        const cats = new Set(qs.map(it => it.cat || "Umumiy")).size, ans = qs.filter(it => it.a).length;
+        return `<a class="sx-card" href="${linkOf(p, k)}" style="--d:${Math.min(i, 12) * 45}ms" data-name="${esc(norm(s.name))}">
+          <div class="sx-top"><span class="sx-ico">${esc(s.icon)}</span><span class="sx-num">${String(i + 1).padStart(2, "0")}</span></div>
+          <h3>${esc(s.name)}</h3>
+          <div class="sx-meta">${qs.length} savol · ${cats} toifa · ${ans} javob</div>
+          <div class="sx-foot"><span class="sx-bar"><i data-w="${pct}"></i></span><span class="sx-go">→</span></div></a>`;
+      }
+      let io;
+      function buildGrid() {
+        const box = document.getElementById("sxGroups");
+        const groups = [["mut", "Mutaxassisliklar", "soha"], ["man", "Ma'naviyat va hududlar", "bo'lim"]].filter(g => grp === "all" || grp === g[0]);
+        box.innerHTML = groups.map(([p, t, w]) => `<h3 class="sx-group-title">${t} <small>${Object.keys(DB[p]).length} ta ${w}</small></h3>
+          <div class="sx-grid">${Object.keys(DB[p]).map((k, i) => card(p, k, i)).join("")}</div>`).join("");
+        filterGrid();
+        if (io) io.disconnect();
+        const show = el => { el.classList.add("in"); const b = el.querySelector(".sx-bar i"); if (b) b.style.width = b.dataset.w + "%"; };
+        if (RM || !("IntersectionObserver" in window)) { box.querySelectorAll(".sx-card").forEach(show); return; }
+        io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { show(e.target); io.unobserve(e.target); } }), { rootMargin: "0px 0px -40px 0px" });
+        box.querySelectorAll(".sx-card").forEach(el => io.observe(el));
+      }
+      function filterGrid() {
+        const q = norm(document.getElementById("sxFind").value.trim());
+        document.querySelectorAll("#sxGroups .sx-grid").forEach(g => {
+          let any = 0;
+          g.querySelectorAll(".sx-card").forEach(c => { const ok = !q || c.dataset.name.includes(q); c.style.display = ok ? "" : "none"; any += ok; });
+          g.previousElementSibling.style.display = any ? "" : "none";
+        });
+      }
+      document.getElementById("sxFind").addEventListener("input", filterGrid);
+      document.querySelectorAll(".sx-seg button").forEach(b => b.addEventListener("click", () => {
+        grp = b.dataset.g; document.querySelectorAll(".sx-seg button").forEach(x => x.classList.toggle("on", x === b)); buildGrid();
+      }));
+      // sichqoncha ortidan ko'k nuqtalar
+      document.getElementById("sxGroups").addEventListener("pointermove", e => {
+        const c = e.target.closest(".sx-card"); if (!c) return;
+        const r = c.getBoundingClientRect(); c.style.setProperty("--mx", (e.clientX - r.left) + "px"); c.style.setProperty("--my", (e.clientY - r.top) + "px");
+      });
+
+      // toifa filtri
+      window.CATF = { man: "", mut: "" };
+      function buildCats(p, k) {
+        const qs = DB[p][k].questions, m = new Map();
+        qs.forEach(it => { const c = it.cat || "Umumiy"; m.set(c, (m.get(c) || 0) + 1); });
+        const box = document.getElementById("sxCats");
+        box.innerHTML = [["", qs.length, "Hammasi"], ...[...m].map(([c, n]) => [c, n, c])]
+          .map(([v, n, t], i) => `<button style="--i:${i}" class="${v === CATF[p] ? "on" : ""}" data-v="${esc(v)}">${esc(t)}<span>${n}</span></button>`).join("");
+        box.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+          CATF[p] = b.dataset.v; box.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); render(p); stagger(p);
+        }));
+      }
+      function stagger(p) { document.querySelectorAll(`#${p}List .q-card-item`).forEach((el, i) => el.style.setProperty("--qi", Math.min(i, 15))); }
+      function ring(p, k) {
+        const qs = DB[p][k].questions, n = doneIn(qs), pct = qs.length ? Math.round(n * 100 / qs.length) : 0;
+        document.getElementById("sxPct").textContent = pct + "%";
+        const fg = document.getElementById("sxRingFg"); fg.style.strokeDashoffset = 326.7;
+        requestAnimationFrame(() => requestAnimationFrame(() => fg.style.strokeDashoffset = 326.7 * (1 - pct / 100)));
+        const ans = qs.filter(it => it.a).length;
+        document.getElementById("sxMeta").textContent = `${qs.length} ta savol · ${ans} ta tayyor javob · ${n} ta yod olingan`;
+      }
+      let cur = null;
+      function apply() {
+        const h = decodeURIComponent(location.hash.slice(1)), r = ROUTE[h];
+        const page = document.getElementById("sohaPage");
+        if (r) {
+          const { p, key } = r, s = DB[p][key];
+          cur = r;
+          document.body.classList.add("sx-open"); page.hidden = false;
+          document.getElementById("panelMan").classList.toggle("sx-off", p !== "man");
+          document.getElementById("panelMut").classList.toggle("sx-off", p !== "mut");
+          document.getElementById("sxIco").textContent = s.icon;
+          document.getElementById("sxName").textContent = s.name;
+          document.title = s.name + " — EYUF ZONE";
+          CATF[p] = ""; document.getElementById(p + "Search").value = ""; document.getElementById(p + "Global").checked = false;
+          buildCats(p, key); selectTab(p, key); stagger(p); ring(p, key);
+          window.scrollTo(0, 0);
+        } else {
+          const was = document.body.classList.contains("sx-open");
+          cur = null; document.body.classList.remove("sx-open"); page.hidden = true; document.title = "EYUF ZONE — Tayyorgarlik Portali";
+          buildGrid();
+          if (was) { const t = document.getElementById(h) || document.getElementById("sohalar"); t.scrollIntoView({ behavior: "instant", block: "start" }); }
+        }
+      }
+      function route() {
+        const go = () => apply();
+        if (!RM && document.startViewTransition && (ROUTE[decodeURIComponent(location.hash.slice(1))] || document.body.classList.contains("sx-open"))) document.startViewTransition(go);
+        else go();
+      }
+      window.addEventListener("hashchange", route);
+      // "yod oldim" bosilganda halqa yangilansin
+      document.addEventListener("click", e => { if (cur && e.target.closest(".btn-learned")) setTimeout(() => ring(cur.p, cur.key), 0); });
+      // qidiruv yoki filtrdan keyin ham ro'yxat animatsiyasi
+      ["man", "mut"].forEach(p => document.getElementById(p + "Search").addEventListener("input", () => stagger(p)));
+      apply();
+    }
+  </script>
+  <!-- === AI YORDAMCHI === -->
+  <style>
+    .ai-fab { position:fixed; right:max(2.4vw,14px); bottom:max(2.4vw,14px); z-index:80; display:flex; align-items:center; gap:10px;
+      background:var(--blue,#1020ff); color:#fff; border:none; border-radius:999px; padding:8px 20px 8px 8px; font:600 15.5px/1 "Inter Tight",Inter,Arial,sans-serif;
+      letter-spacing:-.01em; cursor:pointer; box-shadow:0 10px 30px rgba(16,32,255,.35); transition:transform .2s, background .2s; }
+    .ai-fab:hover { background:var(--blue2,#3341ff); transform:translateY(-2px); }
+    .ai-fab i { width:38px; height:38px; border-radius:50%; background:rgba(255,255,255,.16); display:grid; place-items:center; font-style:normal; }
+    .ai-fab.hide { opacity:0; pointer-events:none; transform:scale(.9); }
+    .ai-panel { position:fixed; right:max(2.4vw,14px); bottom:max(2.4vw,14px); z-index:81; width:min(410px,calc(100vw - 28px)); height:min(620px,calc(100vh - 110px));
+      display:flex; flex-direction:column; background:#fff; border-radius:26px; overflow:hidden; box-shadow:0 30px 80px rgba(0,0,0,.25);
+      font-family:"Inter Tight",Inter,Arial,sans-serif; color:#0d0d0d; transform-origin:bottom right; transition:opacity .22s, transform .22s, visibility .22s; }
+    .ai-panel[hidden] { display:flex; visibility:hidden; opacity:0; transform:scale(.92) translateY(10px); pointer-events:none; }
+    .ai-top { background:#111; color:#fff; padding:16px 16px 16px 20px; display:flex; align-items:center; gap:12px; }
+    .ai-top b { display:block; font-size:16.5px; font-weight:600; letter-spacing:-.02em; }
+    .ai-top small { color:#9a9a9a; font-size:12.5px; display:flex; align-items:center; gap:6px; margin-top:3px; }
+    .ai-top small::before { content:""; width:7px; height:7px; border-radius:50%; background:#22c55e; }
+    .ai-logo { width:38px; height:38px; border-radius:11px; background:var(--blue,#1020ff); display:grid; place-items:center; font-weight:800; font-size:13px; }
+    .ai-x { margin-left:auto; width:38px; height:38px; border-radius:50%; border:none; background:rgba(255,255,255,.1); color:#fff; font-size:20px; cursor:pointer; }
+    .ai-x:hover { background:rgba(255,255,255,.2); }
+    .ai-log { flex:1; overflow-y:auto; padding:18px 16px 8px; display:flex; flex-direction:column; gap:12px;
+      background:#f6f6f6; background-image:radial-gradient(#d6d6d6 1px, transparent 1.2px); background-size:22px 22px; }
+    .ai-msg { max-width:88%; padding:11px 15px; border-radius:18px; font-size:14.5px; line-height:1.5; word-wrap:break-word; }
+    .ai-msg.u { align-self:flex-end; background:var(--blue,#1020ff); color:#fff; border-bottom-right-radius:6px; white-space:pre-wrap; }
+    .ai-msg.a { align-self:flex-start; background:#fff; border:1px solid #e6e6e6; border-bottom-left-radius:6px; }
+    .ai-msg.a p { margin:0 0 8px; } .ai-msg.a p:last-child { margin:0; }
+    .ai-msg.a ul, .ai-msg.a ol { margin:4px 0 8px; padding-left:20px; } .ai-msg.a li { margin:2px 0; }
+    .ai-msg.a h4 { margin:8px 0 4px; font-size:14.5px; }
+    .ai-msg.a a { color:var(--blue,#1020ff); }
+    .ai-msg.err { background:#fff1f1; border-color:#ffd2d2; color:#a01818; }
+    .ai-src { margin-top:10px; padding-top:9px; border-top:1px dashed #e2e2e2; display:flex; flex-wrap:wrap; gap:6px; }
+    .ai-src a { font-size:12px; text-decoration:none; background:#f0f1ff; color:var(--blue,#1020ff); padding:4px 10px; border-radius:999px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .ai-dots { display:inline-flex; gap:5px; } .ai-dots span { width:7px; height:7px; border-radius:50%; background:var(--blue,#1020ff); animation:aiB 1s infinite; }
+    .ai-dots span:nth-child(2) { animation-delay:.15s; } .ai-dots span:nth-child(3) { animation-delay:.3s; }
+    @keyframes aiB { 0%,80%,100% { opacity:.25; transform:translateY(0); } 40% { opacity:1; transform:translateY(-4px); } }
+    .ai-wait { font-size:12.5px; color:#888; margin-left:8px; }
+    .ai-chips { display:flex; flex-wrap:wrap; gap:7px; }
+    .ai-chips button { border:1px solid #dcdcdc; background:#fff; border-radius:999px; padding:7px 13px; font:500 13px "Inter Tight",Inter,Arial,sans-serif; cursor:pointer; color:#222; text-align:left; }
+    .ai-chips button:hover { border-color:var(--blue,#1020ff); color:var(--blue,#1020ff); }
+    .ai-form { display:flex; gap:8px; padding:12px; border-top:1px solid #eee; background:#fff; }
+    .ai-form textarea { flex:1; resize:none; border:1px solid #e0e0e0; border-radius:18px; padding:11px 14px; font:15px/1.4 "Inter Tight",Inter,Arial,sans-serif; max-height:120px; outline:none; background:#fafafa; }
+    .ai-form textarea:focus { border-color:var(--blue,#1020ff); background:#fff; }
+    .ai-send { width:46px; height:46px; flex:none; align-self:flex-end; border:none; border-radius:50%; background:var(--blue,#1020ff); color:#fff; cursor:pointer; display:grid; place-items:center; }
+    .ai-send:disabled { opacity:.4; cursor:default; }
+    .ai-note { font-size:11px; color:#999; text-align:center; padding:0 12px 9px; background:#fff; }
+    @media (max-width:520px) { .ai-panel { right:0; bottom:0; width:100vw; height:100dvh; border-radius:0; } .ai-fab span { display:none; } .ai-fab { padding:8px; } }
+    @media (prefers-reduced-motion:reduce) { .ai-panel, .ai-fab { transition:none; } .ai-dots span { animation:none; opacity:.7; } }
+  </style>
+  <button class="ai-fab" id="aiFab" aria-label="AI yordamchini ochish"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8z"/></svg></i><span>AI yordamchi</span></button>
+  <section class="ai-panel" id="aiPanel" hidden role="dialog" aria-label="AI yordamchi">
+    <div class="ai-top"><div class="ai-logo">AI</div><div><b>AI yordamchi</b><small>Statistika va ma'lumotlarni internetdan topadi</small></div><button class="ai-x" id="aiClose" aria-label="Yopish">×</button></div>
+    <div class="ai-log" id="aiLog" aria-live="polite"></div>
+    <form class="ai-form" id="aiForm"><textarea id="aiInput" rows="1" placeholder="Masalan: O'zbekiston aholisi 2025 yilda qancha?" maxlength="1500"></textarea>
+      <button class="ai-send" id="aiSend" aria-label="Yuborish"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+    <div class="ai-note">AI xato qilishi mumkin — muhim raqamlarni manbadan tekshiring.</div>
+  </section>
+  <script>
+  (function () {
+    // Cloudflare Worker manzili. Bo'sh bo'lsa — namoyish rejimi (haqiqiy so'rov yuborilmaydi).
+    const AI_URL = "https://eyuf-ai.yudlashevakamila.workers.dev";
+    const SUGGEST = ["O'zbekistonning 2025 yilgi YaIM o'sishi qancha?", "Jahonda oliy ta'limga qamrov darajasi", "O'zbekistonda yoshlar ishsizligi statistikasi", "Qayta tiklanuvchi energiya ulushi: O'zbekiston va dunyo"];
+    const $ = (id) => document.getElementById(id);
+    const fab = $("aiFab"), panel = $("aiPanel"), log = $("aiLog"), form = $("aiForm"), input = $("aiInput"), send = $("aiSend");
+    const history = []; let busy = false, started = false;
+
+    const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    function inline(s) {
+      return esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<i>$2</i>")
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    }
+    function md(text) {
+      const out = []; let list = null;
+      const close = () => { if (list) { out.push(`</${list}>`); list = null; } };
+      for (const raw of text.split("\n")) {
+        const l = raw.trim(); let m;
+        if (!l) { close(); continue; }
+        if ((m = l.match(/^#{1,4}\s+(.*)/))) { close(); out.push(`<h4>${inline(m[1])}</h4>`); }
+        else if ((m = l.match(/^[-*•]\s+(.*)/))) { if (list !== "ul") { close(); out.push("<ul>"); list = "ul"; } out.push(`<li>${inline(m[1])}</li>`); }
+        else if ((m = l.match(/^\d+[.)]\s+(.*)/))) { if (list !== "ol") { close(); out.push("<ol>"); list = "ol"; } out.push(`<li>${inline(m[1])}</li>`); }
+        else { close(); out.push(`<p>${inline(l)}</p>`); }
+      }
+      close(); return out.join("");
+    }
+    function add(cls, html) { const d = document.createElement("div"); d.className = "ai-msg " + cls; d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
+    function answer(data) {
+      let html = md(data.text || "");
+      if (data.sources && data.sources.length) {
+        html += '<div class="ai-src">' + data.sources.map((s) => { let h = s.url; try { h = new URL(s.url).hostname.replace(/^www\./, ""); } catch (e) {} if (s.title && s.title.length < 40) h = s.title; return `<a href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc(s.title || "")}">${esc(h)}</a>`; }).join("") + "</div>";
+      }
+      add("a", html);
+    }
+    function welcome() {
+      add("a", "<p>Salom! Men EYUF ZONE AI yordamchisiman. 👋</p><p>O'zbekiston va jahon bo'yicha <b>statistika va ma'lumotlarni</b> internetdan topib, manbasi bilan beraman. Suhbatga tayyorlanishda foydali bo'ladi.</p>");
+      const c = document.createElement("div"); c.className = "ai-chips";
+      SUGGEST.forEach((q) => { const b = document.createElement("button"); b.type = "button"; b.textContent = q; b.onclick = () => { c.remove(); ask(q); }; c.appendChild(b); });
+      log.appendChild(c);
+    }
+    function open() { panel.hidden = false; fab.classList.add("hide"); if (!started) { started = true; welcome(); } setTimeout(() => input.focus(), 150); }
+    function shut() { panel.hidden = true; fab.classList.remove("hide"); }
+    fab.onclick = open; $("aiClose").onclick = shut;
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) shut(); });
+
+    async function ask(q) {
+      q = q.trim(); if (!q || busy) return;
+      busy = true; send.disabled = true;
+      add("u", esc(q)); history.push({ role: "user", content: q });
+      const wait = add("a", '<span class="ai-dots"><span></span><span></span><span></span></span><span class="ai-wait">Internetdan qidirilmoqda…</span>');
+      try {
+        let data;
+        if (!AI_URL) {
+          await new Promise((r) => setTimeout(r, 1400));
+          data = { text: "**Bu namoyish rejimi.** Yordamchi hali serverga ulanmagan, shuning uchun bu javob namunaviy.\n\nUlangandan so'ng men:\n- savolingiz bo'yicha internetdan eng so'nggi ma'lumotni qidiraman;\n- raqamlarni **yil va manbasi** bilan beraman;\n- suhbatda qanday ishlatishni maslahat beraman.", sources: [{ url: "https://stat.uz", title: "O'zbekiston statistika agentligi" }, { url: "https://data.worldbank.org", title: "Jahon banki" }] };
+        } else {
+          const r = await fetch(AI_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: history.slice(-10) }) });
+          data = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error(data.error || "Xatolik yuz berdi, qayta urinib ko'ring.");
+        }
+        wait.remove(); answer(data); history.push({ role: "assistant", content: data.text || "" });
+      } catch (e) {
+        wait.remove(); history.pop();
+        add("a err", esc(e.message && e.message !== "Failed to fetch" ? e.message : "Internet aloqasini tekshirib, qayta urinib ko'ring."));
+      }
+      busy = false; send.disabled = false; input.focus();
+    }
+    form.onsubmit = (e) => { e.preventDefault(); const q = input.value; input.value = ""; input.style.height = ""; ask(q); };
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
+    input.addEventListener("input", () => { input.style.height = ""; input.style.height = Math.min(input.scrollHeight, 120) + "px"; });
+  })();
+  </script>
+  <!-- === /AI YORDAMCHI === -->
+</body>
+</html>
