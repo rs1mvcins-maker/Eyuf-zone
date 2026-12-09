@@ -4037,7 +4037,7 @@
         <div class="fc-opt"><span>Savollar qayerdan</span><select class="mz-sel" id="mzScope">
           <option value="my" ${my ? "" : "disabled"}>Mening sohalarim (${my} savol)</option>
           <option value="all">Butun baza (${MC.length} savol)</option>
-          ${secOpts.map((o) => `<option value="${secKey(o.s)}">${esc(o.s.icon + " " + o.s.name)} (${o.n})</option>`).join("")}</select></div>
+          ${secOpts.map((o) => `<option value="${secKey(o.s)}">${esc(o.s.s.icon + " " + o.s.s.name)} (${o.n})</option>`).join("")}</select></div>
         <div class="fc-opt"><span>Savollar soni</span><div class="fc-seg">${sizes.map((s) => `<button data-v="${s}" ${s > pool.length && s !== sizes[0] ? "disabled" : ""}>${s} ta</button>`).join("")}</div></div>
         <ul class="mz-rules"><li>${n} ta savol, vaqt: ${n} daqiqa (har savolga 1 daqiqa)</li><li>Vaqt tugasa, test avtomatik yakunlanadi</li><li>Oxirida ball, bo'limlar bo'yicha tahlil va xatolar ro'yxati</li></ul>
         <div class="fc-acts"><button class="fc-btn" id="mzGo" ${n ? "" : "disabled"}>Testni boshlash →</button></div></div>`;
