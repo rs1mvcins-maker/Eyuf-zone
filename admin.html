@@ -763,5 +763,144 @@
   })();
   </script>
 
+  <!-- === RESEARCH TEKSHIRUVI (admin / mentor) === -->
+  <style>
+    .ra-ov { position:fixed; inset:0; z-index:25; background:#f1f1f1; overflow-y:auto; display:none; }
+    .ra-ov.on { display:block; }
+    .ra-in { max-width:1000px; margin:0 auto; padding:0 max(3vw,14px) 60px; }
+    .ra-h { position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:12px; padding:14px 0; background:rgba(241,241,241,.92); backdrop-filter:blur(10px); flex-wrap:wrap; }
+    .ra-h h2 { font-size:22px; letter-spacing:-.03em; font-weight:600; } .ra-h small { color:var(--mut); display:block; font-size:13px; }
+    .ra-dots { display:flex; gap:4px; flex-wrap:wrap; max-width:400px; }
+    .ra-dots i { width:9px; height:9px; border-radius:3px; background:#e6e6e6; } .ra-dots i.d { background:#c7cbff; } .ra-dots i.w { background:#f59e0b; } .ra-dots i.o { background:var(--green); } .ra-dots i.f { background:var(--red); } .ra-dots i.now { outline:2px solid var(--blue); outline-offset:1px; }
+    .ra-jump { display:flex; gap:6px; flex-wrap:wrap; margin:4px 0 14px; }
+    .ra-jump button { width:34px; height:34px; border-radius:10px; border:none; background:#fff; font-weight:600; font-size:13px; color:#555; }
+    .ra-jump button.w { background:#fff4e5; color:#b45309; } .ra-jump button.o { background:#e8f8ee; color:#15803d; } .ra-jump button.f { background:#ffeef2; color:#e11d48; } .ra-jump button.e { opacity:.4; }
+    .ra-sec { background:#fff; border-radius:22px; padding:20px 22px; margin-bottom:12px; border:2px solid transparent; scroll-margin-top:80px; }
+    .ra-sec.w { border-color:#fcd9a5; } .ra-sec.f { border-color:#fecdd6; } .ra-sec.o { border-color:#bbf0cf; }
+    .ra-sec h3 { font-size:18px; letter-spacing:-.02em; font-weight:600; display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:4px; }
+    .ra-sec .meta { color:var(--mut); font-size:13px; margin-bottom:12px; }
+    .ra-au { display:flex; align-items:center; gap:10px; background:#f5f6ff; border-radius:14px; padding:8px 12px; margin-bottom:12px; flex-wrap:wrap; }
+    .ra-au audio { flex:1; min-width:220px; height:38px; } .ra-au small { color:var(--mut); }
+    .ra-txt { white-space:pre-wrap; font:16px/1.65 Georgia,"Times New Roman",serif; color:#1a1a1a; background:#fafafa; border-radius:14px; padding:14px 16px; max-height:420px; overflow:auto; }
+    .ra-rv { margin-top:14px; padding-top:12px; border-top:1px dashed var(--line); display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:start; }
+    .ra-rv .bt { display:flex; gap:6px; } .ra-rv .bt .btn { height:40px; }
+    .ra-rv .bt .btn.okon { background:var(--green); border-color:var(--green); color:#fff; } .ra-rv .bt .btn.fixon { background:var(--red); border-color:var(--red); color:#fff; }
+    .ra-rv textarea { height:40px; min-height:40px; } .ra-rv .m { grid-column:1/-1; font-size:12.5px; color:var(--mut); }
+    @media (max-width:820px) { .ra-rv { grid-template-columns:1fr; } }
+  </style>
+  <section id="tRs" class="hidden">
+    <div class="bar"><input class="in" id="raQ" placeholder="Ism yoki login bo'yicha qidirish">
+      <select class="in" id="raF" style="width:auto"><option value="">Hammasi</option><option value="w">Tekshirish kutilmoqda</option><option value="f">Tuzatish kerak</option><option value="late">Jadvaldan orqada</option></select>
+      <button class="btn" id="raRe">Yangilash</button></div>
+    <div class="box"><table><thead><tr><th>O'quvchi</th><th>Tekshiruv</th><th>Progress (30 mavzu)</th><th class="hide-m">Kun</th><th class="hide-m">Golos</th><th class="hide-m">Oxirgi faollik</th></tr></thead><tbody id="raRows"><tr><td colspan="6" class="empty">Yuklanmoqda…</td></tr></tbody></table></div>
+  </section>
+  <div class="ra-ov" id="raOv" role="dialog" aria-label="O'quvchi researchi"></div>
+  <script>
+  (function () {
+    const API = "https://eyuf-api.yudlashevakamila.workers.dev";
+    const $ = (id) => document.getElementById(id);
+    const E = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const tok = () => sessionStorage.getItem("eyuf_admin") || "";
+    const fmt = (t) => t ? new Date(t).toLocaleString("uz-UZ", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—";
+    const mm = (s) => Math.floor((s || 0) / 60) + ":" + String((s || 0) % 60).padStart(2, "0");
+    const toast = (t) => { const el = $("toast"); if (!el) return; el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 2400); };
+    async function api(path, opts = {}) {
+      let r;
+      try { r = await fetch(API + path, { method: opts.method || "GET", headers: { Authorization: "Bearer " + tok(), ...(opts.body ? { "Content-Type": "application/json" } : {}) }, body: opts.body ? JSON.stringify(opts.body) : undefined }); }
+      catch (e) { throw new Error("Serverga ulanib bo'lmadi."); }
+      if (opts.blob && r.ok) return r.blob();
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || "Xatolik");
+      return d;
+    }
+    const SOHA = { aero: "Aerokosmik muhandislik", arxitektura: "Arxitektura va shaharsozlik", atrof_muhit: "Atrof-muhit va ekologiya", energetika: "Barqaror energetika", bio: "Biologiya va biotexnologiya", biznes: "Biznes va boshqaruv", cs: "Computer Science & IT", datascience: "Data Science & AI", moda: "Fashion management", fizika: "Fizika", geografiya: "Geografiya va GIS", geologiya: "Geologiya va geofizika", huquq: "Huquqshunoslik", inson_huquqlari: "Inson huquqlari", hr: "Inson resurslari (HR)", iqtisodiyot: "Iqtisodiyot", jurnalistika: "Jurnalistika", kiberxavfsizlik: "Kiberxavfsizlik", matematika: "Matematika va statistika", finance: "Moliya", neftgaz: "Neft va gaz", psixologiya: "Psixologiya", qishloq: "Qishloq xo'jaligi", siyosat: "Siyosatshunoslik", sogliq: "Sog'liqni saqlash", stomatologiya: "Stomatologiya", talim: "Ta'lim va tilshunoslik", turizm: "Turizm", muhandislik: "Umumiy muhandislik", pedagogika: "Umumiy ta'lim", veterinariya: "Veterinariya", arbitraj: "Xalqaro arbitraj", ijtimoiy_siyosat: "Xalqaro ijtimoiy siyosat", xalqaro_munosabatlar: "Xalqaro munosabatlar" };
+
+    // ---------- tab ----------
+    const host = $("tUsers").parentNode; host.appendChild($("tRs"));
+    const tabs = document.querySelector(".tabs"), btn = document.createElement("button");
+    btn.dataset.t = "research"; btn.textContent = "Research"; tabs.appendChild(btn);
+    tabs.addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      const on = b === btn; $("tRs").classList.toggle("hidden", !on);
+      if (on) { tabs.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === btn)); host.querySelectorAll(":scope > section[id]").forEach((s) => { if (s.id !== "tRs") s.classList.add("hidden"); }); load(); }
+    });
+
+    // holat: d = qoralama, w = kutilmoqda, o = qabul, f = tuzatish
+    function states(c) {
+      const E_ = {}, A = {}, R = {}; c.entries.forEach((x) => E_[x.n] = x); c.audio.forEach((x) => A[x.n] = x); c.review.forEach((x) => R[x.n] = x);
+      return Array.from({ length: 30 }, (_, i) => { const n = i + 1, e = E_[n], r = R[n];
+        if (e && e.s && r && r.at >= e.s) return r.s === "ok" ? "o" : "f";
+        if (e && e.s) return "w"; if ((e && e.w) || A[n]) return "d"; return ""; });
+    }
+    const dayOf = (c) => Math.floor((Date.now() - c.start_at) / 86400000) + 1;
+    let list = [];
+    async function load() { try { list = (await api("/admin/research")).students; render(); } catch (e) { $("raRows").innerHTML = `<tr><td colspan="6" class="empty">${E(e.message)}</td></tr>`; } }
+    function render() {
+      const q = $("raQ").value.trim().toLowerCase(), f = $("raF").value;
+      const rows = list.map((c) => { const s = states(c), d = dayOf(c), now = Math.min(30, Math.ceil(d / 2)), sub = s.filter((x) => "wfo".includes(x) && x).length;
+        const last = Math.max(0, ...c.entries.map((x) => x.u || 0), ...c.audio.map((x) => x.c || 0));
+        return { c, s, d, now, sub, last, w: s.filter((x) => x === "w").length, f: s.filter((x) => x === "f").length, o: s.filter((x) => x === "o").length, late: Math.max(0, now - 1 - s.slice(0, now - 1).filter((x) => x && x !== "d").length) }; })
+        .filter((r) => (!q || (r.c.name || "").toLowerCase().includes(q) || r.c.login.includes(q)) && (!f || (f === "late" ? r.late > 0 : r[f] > 0)))
+        .sort((a, b) => b.w - a.w || b.last - a.last);
+      $("raRows").innerHTML = rows.length ? rows.map((r) => `<tr class="click" data-ra="${r.c.id}"><td class="who"><b>${E(r.c.name || r.c.login)}</b><small>@${E(r.c.login)} · ${E(SOHA[r.c.soha] || r.c.soha)}</small></td>
+        <td><span class="ka-cnt" style="display:inline-flex;gap:6px;flex-wrap:wrap">${r.w ? `<span class="pill amber">${r.w} kutilmoqda</span>` : ""}${r.f ? `<span class="pill red">${r.f} tuzatish</span>` : ""}${r.o ? `<span class="pill">${r.o} qabul</span>` : ""}${!r.w && !r.f && !r.o ? `<span class="pill grey">${r.sub ? "—" : "topshirmagan"}</span>` : ""}</span></td>
+        <td><div class="ra-dots">${r.s.map((x, i) => `<i class="${x}${i + 1 === r.now ? " now" : ""}" title="${i + 1}-mavzu"></i>`).join("")}</div><small class="muted">${r.sub}/30 topshirildi${r.late ? ` · <b style="color:var(--amber)">${r.late} ta orqada</b>` : ""}</small></td>
+        <td class="hide-m">${Math.min(r.d, 60)}/60</td><td class="hide-m">${r.c.audio.length} ta · ${mm(r.c.audio.reduce((a, x) => a + (x.d || 0), 0))}</td><td class="hide-m">${fmt(r.last)}</td></tr>`).join("")
+        : `<tr><td colspan="6" class="empty">${list.length ? "Mos o'quvchi topilmadi." : "Hali hech kim researchni boshlamagan."}</td></tr>`;
+    }
+    $("raQ").oninput = render; $("raF").onchange = render; $("raRe").onclick = load;
+    $("raRows").onclick = (e) => { const tr = e.target.closest("[data-ra]"); if (tr) open(+tr.dataset.ra); };
+
+    // ---------- bitta o'quvchi ----------
+    const ov = $("raOv"); let C = null, uid = 0;
+    const urls = [];
+    function paint() {
+      const soha = C.meta.soha, ent = {}, aud = {}, rev = {};
+      C.entries.filter((x) => x.soha === soha).forEach((x) => ent[x.n] = x); C.audio.filter((x) => x.soha === soha).forEach((x) => aud[x.n] = x); C.review.filter((x) => x.soha === soha).forEach((x) => rev[x.n] = x);
+      const st = (n) => { const e = ent[n], r = rev[n]; if (e && e.submitted_at && r && r.at >= e.submitted_at) return r.status === "ok" ? "o" : "f"; if (e && e.submitted_at) return "w"; if ((e && e.words) || aud[n]) return "d"; return "e"; };
+      const ns = Array.from({ length: 30 }, (_, i) => i + 1), has = ns.filter((n) => ent[n] || aud[n]);
+      const d = Math.floor((Date.now() - C.meta.start_at) / 86400000) + 1;
+      const out = has.slice().reverse().map((n) => { const e = ent[n] || {}, a = aud[n], r = rev[n] || {}, s = st(n);
+        return `<div class="ra-sec ${s}" id="ra-${n}"><h3>${n}. ${E(e.title || n + "-mavzu")} ${s === "w" ? '<span class="pill amber">Tekshirish kutilmoqda</span>' : s === "f" ? '<span class="pill red">Tuzatish kerak</span>' : s === "o" ? '<span class="pill">Qabul qilindi</span>' : '<span class="pill grey">Qoralama</span>'}</h3>
+          <div class="meta">${e.submitted_at ? "Topshirilgan " + fmt(e.submitted_at) : "Hali topshirilmagan"}${e.words ? " · " + e.words + " so'z" : ""}${a ? " · golos " + mm(a.dur) : ""}${e.updated_at && e.submitted_at && e.updated_at > e.submitted_at + 60000 ? " · topshirgandan keyin o'zgartirilgan" : ""}</div>
+          ${a ? `<div class="ra-au">🎙 <audio controls preload="none" data-aid="${a.id}"></audio><small>${mm(a.dur)} · ${fmt(a.created_at)}</small></div>` : `<p class="muted" style="margin-bottom:10px">Golos yo'q.</p>`}
+          ${e.text ? `<div class="ra-txt">${E(e.text)}</div>` : `<p class="muted">Matn yozilmagan.</p>`}
+          <div class="ra-rv" data-n="${n}"><div class="bt"><button class="btn ${r.status === "ok" ? "okon" : ""}" data-s="ok">✓ Qabul</button><button class="btn ${r.status === "fix" ? "fixon" : ""}" data-s="fix">✎ Tuzatish kerak</button></div>
+            <textarea class="in" placeholder="Fikr-mulohaza (o'quvchi ko'radi): nima yaxshi, nimani to'ldirish kerak…" maxlength="3000">${E(r.comment || "")}</textarea>
+            <button class="btn" data-s="" title="Belgini olib tashlash">Tozalash</button>
+            <div class="m">${r.at ? "Oxirgi tekshiruv: " + fmt(r.at) + "." : ""}</div></div></div>`; });
+      ov.innerHTML = `<div class="ra-in"><div class="ra-h"><div><h2>${E(C.user.name || C.user.login)}</h2><small>@${E(C.user.login)} · ${E(SOHA[soha] || soha)} · ${Math.min(d, 60)}-kun (60 dan) · boshlagan ${fmt(C.meta.start_at)}</small></div>
+          <span style="flex:1"></span><button class="x" data-close-ra aria-label="Yopish">×</button></div>
+        <div class="ra-jump">${ns.map((n) => `<button class="${st(n)}" data-go="${n}" title="${n}-mavzu">${n}</button>`).join("")}</div>
+        ${out.join("") || `<div class="ra-sec"><p class="muted">O'quvchi hali hech narsa yozmagan.</p></div>`}</div>`;
+      ov.querySelectorAll("audio[data-aid]").forEach(async (au) => {
+        try { const b = await api("/admin/research-audio/" + au.dataset.aid, { blob: true }), u = URL.createObjectURL(b); urls.push(u); au.addEventListener("loadedmetadata", function f() { if (au.duration === Infinity) { au.currentTime = 1e7; au.addEventListener("timeupdate", function g() { au.removeEventListener("timeupdate", g); au.currentTime = 0; }); } au.removeEventListener("loadedmetadata", f); }); au.src = u; }
+        catch (e) { au.replaceWith(Object.assign(document.createElement("small"), { textContent: e.message })); }
+      });
+    }
+    async function open(id) {
+      uid = id; ov.classList.add("on"); document.body.style.overflow = "hidden";
+      ov.innerHTML = `<div class="ra-in"><div class="ra-h"><h2>Yuklanmoqda…</h2><span style="flex:1"></span><button class="x" data-close-ra>×</button></div></div>`;
+      try { C = await api(`/admin/users/${id}/research`); if (!C.meta) throw new Error("O'quvchi researchni boshlamagan."); paint(); ov.scrollTop = 0; } catch (e) { toast(e.message); close(); }
+    }
+    function close() { ov.classList.remove("on"); document.body.style.overflow = ""; urls.splice(0).forEach((u) => URL.revokeObjectURL(u)); load(); }
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && ov.classList.contains("on") && e.target.tagName !== "TEXTAREA") close(); });
+    ov.addEventListener("click", async (e) => {
+      if (e.target.closest("[data-close-ra]")) return close();
+      const g = e.target.closest("[data-go]"); if (g) { const t = $("ra-" + g.dataset.go); if (t) t.scrollIntoView({ behavior: "smooth" }); else toast("Bu mavzu bo'yicha hali hech narsa yo'q."); return; }
+      const b = e.target.closest("[data-s]"); if (!b) return;
+      const box = b.closest(".ra-rv"), n = +box.dataset.n, s = b.dataset.s, c = box.querySelector("textarea").value.trim();
+      if (s === "fix" && !c) { box.querySelector("textarea").focus(); return toast("Nimani tuzatish kerakligini izohda yozing."); }
+      b.disabled = true;
+      try { const r = await api(`/admin/users/${uid}/research/review`, { method: "PUT", body: { soha: C.meta.soha, n, status: s, comment: c } });
+        C.review = C.review.filter((x) => !(x.soha === C.meta.soha && x.n === n)); if (s) C.review.push({ soha: C.meta.soha, n, status: s, comment: c, at: r.at });
+        const y = ov.scrollTop; urls.splice(0).forEach((u) => URL.revokeObjectURL(u)); paint(); ov.scrollTop = y;
+        toast(s === "ok" ? "Qabul qilindi" : s === "fix" ? "Tuzatish uchun qaytarildi" : "Belgi olib tashlandi");
+      } catch (er) { toast(er.message); b.disabled = false; }
+    });
+  })();
+  </script>
+  <!-- === /RESEARCH TEKSHIRUVI === -->
+
 </body>
 </html>
