@@ -3207,6 +3207,18 @@
   /* kartalar va belgilar */
   .fx-rise { opacity:0; transform:translateY(40px) scale(.98); filter:blur(8px); transition:opacity .8s, transform .9s cubic-bezier(.2,.8,.2,1), filter .8s; transition-delay:var(--fxd,0s); }
   .fx-rise.in { opacity:1; transform:none; filter:none; }
+  /* kartalar: piksellardan paydo bo'ladi, kursor ortida ko'k nuqtali nur */
+  .fx-card { position:relative; overflow:hidden; isolation:isolate; transition:transform .5s cubic-bezier(.2,.8,.2,1), box-shadow .5s; }
+  .fx-card > * { position:relative; z-index:1; }
+  .fx-card::before { content:""; position:absolute; inset:0; z-index:0; pointer-events:none; opacity:0; transition:opacity .4s;
+    background:radial-gradient(circle, rgba(60,80,255,.95) 1.3px, transparent 1.8px) 0 0/13px 13px;
+    -webkit-mask-image:radial-gradient(220px circle at var(--mx,50%) var(--my,50%), #000 0%, rgba(0,0,0,.35) 45%, transparent 70%);
+    mask-image:radial-gradient(220px circle at var(--mx,50%) var(--my,50%), #000 0%, rgba(0,0,0,.35) 45%, transparent 70%); }
+  .fx-card.fx-hot::before { opacity:1; }
+  .fx-card.fx-hot { transform:translateY(-6px); box-shadow:0 30px 60px -30px rgba(16,32,255,.55); }
+  .fx-card .mx-icon { transition:transform .5s cubic-bezier(.2,.8,.2,1), filter .5s, color .4s; }
+  .fx-card.fx-hot .mx-icon { transform:scale(1.12) rotate(-4deg); color:#7b86ff; filter:drop-shadow(0 0 14px rgba(16,32,255,.9)); }
+  .fx-cover { position:absolute; inset:0; width:100%; height:100%; z-index:3 !important; pointer-events:none; }
   .fx-draw * { stroke-dasharray:1; stroke-dashoffset:1; }
   .fx-draw.in * { stroke-dashoffset:0; transition:stroke-dashoffset 1.4s cubic-bezier(.6,0,.2,1) .35s; }
 
@@ -3584,10 +3596,55 @@
 
   // ======================= 4. Sarlavhalar, kartalar, belgilar =======================
   function initReveal() {
-    const cards = document.querySelectorAll("#haqida .mx-card");
-    cards.forEach((c, i) => { c.classList.add("fx-rise"); c.style.setProperty("--fxd", (i % 3) * .08 + "s"); });
+    const cards = [...document.querySelectorAll("#haqida .mx-card")];
     document.querySelectorAll("#haqida .mx-icon").forEach(svg => { svg.classList.add("fx-draw"); svg.querySelectorAll("path,rect,circle").forEach(p => p.setAttribute("pathLength", "1")); });
-    onView(cards, c => { c.classList.add("in"); const s = c.querySelector(".fx-draw"); if (s) s.classList.add("in"); const h = c.querySelector("h3"); if (h) setTimeout(() => scramble(h), 150); });
+    cards.forEach(c => {
+      c.classList.add("fx-card");
+      if (RM) return;
+      // qopqoq: karta bir xil rangli kataklar bilan yopiq turadi
+      const cv = document.createElement("canvas"); cv.className = "fx-cover"; cv.setAttribute("aria-hidden", "true"); c.appendChild(cv);
+      c._cover = cv;
+      requestAnimationFrame(() => paintCover(c, 0));
+      // kursor ortidan nuqtali nur
+      c.addEventListener("pointermove", e => { const r = c.getBoundingClientRect(); c.style.setProperty("--mx", (e.clientX - r.left) + "px"); c.style.setProperty("--my", (e.clientY - r.top) + "px"); });
+      c.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { c.classList.add("fx-hot"); const n = c.querySelector(".mx-n"); if (n) scramble(n, 420); } });
+      c.addEventListener("pointerleave", () => c.classList.remove("fx-hot"));
+    });
+    const bgDark = "#111";
+    function paintCover(c, u) {
+      const cv = c._cover; if (!cv) return;
+      if (!cv._cells) {
+        const g = fitCanvas(cv), cell = innerWidth < 640 ? 14 : 18, cols = Math.ceil(g.w / cell), rows = Math.ceil(g.h / cell), cells = [];
+        const ox = Math.random() < .5 ? 0 : cols, oy = Math.random() < .5 ? 0 : rows, md = Math.hypot(cols, rows);
+        for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) cells.push({ x, y, t: Math.hypot(x - ox, y - oy) / md * .7 + Math.random() * .3, b: Math.random() < .12 });
+        cv._g = g; cv._cell = cell; cv._cells = cells;
+      }
+      const { c: x, w, h } = cv._g, cell = cv._cell; x.clearRect(0, 0, w, h);
+      for (const q of cv._cells) {
+        const d = u - q.t; // d<0: hali yopiq; 0..0.12: ko'k chaqnaydi; keyin ochiq
+        if (d < 0) { x.fillStyle = bgDark; x.fillRect(q.x * cell, q.y * cell, cell + .5, cell + .5); }
+        else if (d < .12 && q.b) { x.fillStyle = `rgba(30,50,255,${1 - d / .12})`; x.fillRect(q.x * cell + 2, q.y * cell + 2, cell - 4, cell - 4); }
+      }
+    }
+    function reveal(c, delay) {
+      setTimeout(() => {
+        const s = c.querySelector(".fx-draw"); if (s) s.classList.add("in");
+        const h = c.querySelector("h3"); if (h) setTimeout(() => scramble(h, 900), 250);
+        const b = c.querySelector(".mx-grey b"); if (b && !RM) { const end = parseInt(b.textContent, 10); if (end > 0) { const t0 = performance.now(); const f = now => { const u = clamp((now - t0) / 1100, 0, 1); b.textContent = Math.round(end * ease(u)); if (u < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); } }
+        if (!c._cover) return;
+        const t0 = performance.now(), D = 1100;
+        const f = now => { const u = (now - t0) / D * 1.12; paintCover(c, u); if (u < 1.15) requestAnimationFrame(f); else { c._cover.remove(); c._cover = null; } };
+        requestAnimationFrame(f);
+      }, delay);
+    }
+    if ("IntersectionObserver" in window && !RM) {
+      let batch = 0, bt = 0;
+      const io = new IntersectionObserver(es => es.forEach(e => {
+        if (!e.isIntersecting) return; io.unobserve(e.target);
+        reveal(e.target, (batch++) * 160); clearTimeout(bt); bt = setTimeout(() => { batch = 0; }, 400);
+      }), { threshold: .3 });
+      cards.forEach(c => io.observe(c));
+    } else cards.forEach(c => reveal(c, 0));
     onView(document.querySelectorAll(".mx-h2"), el => scramble(el));
     const h1 = document.querySelector(".mx-h1"); if (h1) setTimeout(() => scramble(h1, 1100), 200);
     // katta raqam sanab chiqadi
