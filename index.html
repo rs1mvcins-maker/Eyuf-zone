@@ -2483,6 +2483,7 @@
     function testFinish() {
       $("fcBar").style.width = "100%"; $("fcSub").textContent = "Test tugadi";
       const n = S.q.length, p = Math.round(S.ok * 100 / Math.max(1, n));
+      EYUF_SYNC.put("ex", "x" + Date.now().toString(36), { k: "test", s: S.r.p + ":" + S.r.k, n, ok: S.ok }); // "Oxirgi testlar" uchun
       pane.innerHTML = `<div class="fc-end fc-in">
         <h2>${p >= 80 ? "Ajoyib natija! 🎉" : p >= 50 ? "Yaxshi, yana biroz mashq qilamiz" : "Xatolar ustida ishlaymiz"}</h2>
         <p>${n} ta savoldan ${S.ok} tasiga to'g'ri javob berdingiz (${p}%). Natija akkauntingizda saqlandi, xato qilingan savollar keyingi testda oldinroq chiqadi.</p>
@@ -2633,6 +2634,7 @@
         </div></div>`;
       const more = el.querySelector(".ms-more"); if (more) more.onclick = () => { showAll = true; paint(); };
       requestAnimationFrame(() => requestAnimationFrame(() => el.querySelectorAll(".ms-track i").forEach((i) => i.style.width = i.dataset.w + "%")));
+      document.dispatchEvent(new CustomEvent("eyuf:ms-paint", { detail: el })); // mashq.html bloklari
     }
     function route() {
       const on = location.hash === "#natija";
@@ -3710,6 +3712,550 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();
 </script>
+
+  <!-- === MASHQ MARKAZI: kunlik vazifa, imtihon rejimi, xatolar daftari, panel bloklari === -->
+  <style>
+    /* bosh sahifa: hero ostidagi haqiqiy raqamlar */
+    .mm-stats { display:flex; flex-wrap:wrap; gap:10px; margin-top:22px; }
+    .mm-stats div { background:rgba(255,255,255,.82); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); border-radius:18px; padding:11px 16px; min-width:112px; }
+    .mm-stats b { display:block; font-size:26px; letter-spacing:-.045em; font-weight:600; line-height:1.05; color:#0d0d0d; }
+    .mm-stats span { color:#6f6f6f; font-size:13px; }
+    /* bosh sahifa: mashq markazi */
+    .mm { padding:70px max(4vw,16px) 40px; }
+    .mm-in { max-width:1240px; margin:0 auto; }
+    .mm h2 { font-size:clamp(32px,4.6vw,62px); letter-spacing:-.055em; line-height:.98; font-weight:600; max-width:900px; }
+    .mm h2 span { color:#9a9a9a; }
+    .mm-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:30px; }
+    .mm-c { position:relative; overflow:hidden; border-radius:28px; padding:24px; background:#fff; color:#0d0d0d; text-decoration:none; display:flex; flex-direction:column; gap:10px; min-height:230px;
+      transition:transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s; }
+    .mm-c:hover { transform:translateY(-4px); box-shadow:0 18px 40px -22px rgba(16,32,255,.45); }
+    .mm-c .ic { width:44px; height:44px; border-radius:14px; display:grid; place-items:center; font-size:22px; background:#eef0ff; }
+    .mm-c h3 { font-size:24px; letter-spacing:-.035em; font-weight:600; }
+    .mm-c p { color:#6f6f6f; font-size:15px; line-height:1.45; flex:1; }
+    .mm-c .st { font-size:13.5px; font-weight:600; color:var(--blue,#1020ff); }
+    .mm-c .go { align-self:flex-start; height:44px; padding:0 18px; border-radius:999px; background:#0d0d0d; color:#fff; font-weight:600; font-size:15px; display:inline-flex; align-items:center; gap:8px; }
+    .mm-c.blue { background:var(--blue,#1020ff); color:#fff; } .mm-c.blue p { color:rgba(255,255,255,.78); } .mm-c.blue .st { color:#fff; }
+    .mm-c.blue .ic { background:rgba(255,255,255,.16); } .mm-c.blue .go { background:#fff; color:var(--blue,#1020ff); }
+    .mm-c.blue::before { content:""; position:absolute; inset:0; background-image:radial-gradient(rgba(255,255,255,.2) 1.2px, transparent 1.6px); background-size:20px 20px;
+      -webkit-mask-image:linear-gradient(110deg,transparent 40%,#000); mask-image:linear-gradient(110deg,transparent 40%,#000); pointer-events:none; }
+    .mm-c.dark { background:#0d0d0d; color:#fff; } .mm-c.dark p { color:#9a9a9a; } .mm-c.dark .ic { background:#1f1f1f; } .mm-c.dark .st { color:#fb7185; } .mm-c.dark .go { background:var(--blue,#1020ff); }
+    .mm-c > * { position:relative; }
+    body.sx-open .mm { display:none; }
+    @media (max-width:900px) { .mm-grid { grid-template-columns:1fr; } .mm-c { min-height:0; } .mm { padding-top:46px; } }
+    @media (max-width:520px) { .mm-stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; } .mm-stats div { min-width:0; padding:10px 14px; } .mm-stats b { font-size:22px; } }
+
+    /* "Mening natijam" ichidagi bloklar */
+    .mz-pan { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:12px; }
+    .mz-pan .ms-box { margin-top:0; display:flex; flex-direction:column; }
+    .mz-today { display:flex; gap:20px; flex-wrap:wrap; margin-bottom:14px; }
+    .mz-today div { font-size:13px; color:#777; } .mz-today b { display:block; font-size:28px; color:#0d0d0d; letter-spacing:-.04em; font-weight:600; }
+    .mz-pbar { height:8px; border-radius:8px; background:#eee; overflow:hidden; margin:4px 0 6px; } .mz-pbar i { display:block; height:100%; background:var(--blue,#1020ff); border-radius:8px; }
+    .mz-note { color:#888; font-size:13.5px; line-height:1.45; }
+    .mz-go { margin-top:auto; align-self:flex-start; height:44px; padding:0 18px; border-radius:999px; background:var(--blue,#1020ff); color:#fff; border:none; text-decoration:none;
+      font:600 14.5px "Inter Tight",Inter,Arial,sans-serif; display:inline-flex; align-items:center; gap:8px; cursor:pointer; }
+    .mz-go.ghost { background:#f2f2f2; color:#111; } .mz-go.done { background:#e8f9ee; color:#15803d; }
+    .mz-gos { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:14px; }
+    .mz-gos .mz-go { margin-top:0; }
+    .mz-row { display:grid; grid-template-columns:30px minmax(0,1fr) auto; gap:10px; align-items:center; padding:9px 6px; border-radius:12px; text-decoration:none; color:inherit; }
+    a.mz-row:hover { background:#f5f6ff; }
+    .mz-row .ic { font-size:20px; text-align:center; } .mz-row b { display:block; font-weight:600; font-size:14.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .mz-row small { color:#888; font-size:12.5px; } .mz-row .v { font-weight:600; font-size:14.5px; }
+    .mz-row .v.r { color:#e11d48; } .mz-row .v.g { color:#16a34a; } .mz-row .v.a { color:#d97706; }
+    .mz-list { margin-bottom:10px; }
+    @media (max-width:980px) { .mz-pan { grid-template-columns:1fr; } }
+
+    /* oyna ichidagi qo'shimchalar (asosiy uslub flashcard oynasidan: .fc, .fc-*, .mq-*) */
+    .mz-timer { flex:none; margin-left:auto; height:40px; padding:0 16px; border-radius:999px; background:#1f1f1f; color:#fff; font:600 16px "Inter Tight",Inter,Arial,sans-serif; display:flex; align-items:center; gap:8px; font-variant-numeric:tabular-nums; }
+    .mz-timer[hidden] { display:none; }
+    .mz-timer.low { background:#fb7185; animation:mzPulse 1s infinite; }
+    @keyframes mzPulse { 50% { opacity:.65; } }
+    .mz-timer:not([hidden]) + .fc-x { margin-left:0; }
+    #mz a.fc-btn { text-decoration:none; }
+    #mz .fc-body { display:flex; overflow-y:auto; -webkit-overflow-scrolling:touch; } #mz .fc-pane { margin:auto; }
+    .mz-ans { margin-top:12px; background:#171717; border:1px solid #2c2c2c; border-radius:24px; padding:18px 20px; max-height:38vh; overflow-y:auto; color:#e8e8e8; font-size:16px; line-height:1.6; white-space:pre-wrap; }
+    .mz-ans strong { display:block; color:#7d86ff; font-size:12.5px; text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px; }
+    .mz-xp { display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 12px; border-radius:999px; background:#2a2312; color:#fbbf24; font-weight:700; font-size:13.5px; }
+    .mq-o.sel { border-color:#7d86ff; background:#1a1c33; } .mq-o.sel i { background:var(--blue,#1020ff); color:#fff; }
+    .mz-nav { display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+    .mz-nav .fc-btn { height:48px; padding:0 20px; font-size:15px; white-space:nowrap; }
+    .mz-nav .flag.on { background:#3a2a0c; color:#fbbf24; }
+    .mz-nav .sp { flex:1; }
+    .mz-grid { display:flex; flex-wrap:wrap; gap:6px; margin-top:16px; }
+    .mz-grid button { width:38px; height:38px; border-radius:11px; border:1px solid #333; background:#141414; color:#aaa; font:600 13.5px "Inter Tight",Inter,Arial,sans-serif; cursor:pointer; position:relative; }
+    .mz-grid button.a { background:#262a55; color:#fff; border-color:#3b43a8; }
+    .mz-grid button.cur { outline:2px solid #fff; outline-offset:1px; }
+    .mz-grid button.f::after { content:""; position:absolute; top:-3px; right:-3px; width:10px; height:10px; border-radius:50%; background:#fbbf24; border:2px solid #0d0d0d; }
+    .mz-grid button.ok { background:#132a1b; color:#4ade80; border-color:#22c55e; } .mz-grid button.bad { background:#2a1519; color:#fb7185; border-color:#fb7185; }
+    .mz-legend { display:flex; gap:14px; flex-wrap:wrap; color:#777; font-size:12.5px; margin-top:10px; }
+    .mz-legend i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
+    .mz-confirm { margin-top:14px; background:#1a1a1a; border:1px solid #3a2a0c; border-radius:18px; padding:14px 16px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; color:#fbbf24; font-size:15px; }
+    .mz-confirm span { flex:1; min-width:200px; }
+    .mz-sel { height:44px; border-radius:999px; border:1px solid #333; background:#141414; color:#fff; padding:0 16px; font:500 14.5px "Inter Tight",Inter,Arial,sans-serif; max-width:100%; }
+    .mz-rules { margin:0 0 20px; padding:0; list-style:none; display:grid; gap:6px; color:#bbb; font-size:15px; }
+    .mz-rules li::before { content:"✓"; color:#7d86ff; font-weight:700; margin-right:8px; }
+    .mz-secres { display:grid; gap:6px; margin-top:16px; }
+    .mz-secres div { display:grid; grid-template-columns:minmax(0,1fr) 120px 48px; gap:12px; align-items:center; font-size:14.5px; color:#ddd; }
+    .mz-secres span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .mz-secres em { font-style:normal; height:6px; border-radius:6px; background:#262626; overflow:hidden; } .mz-secres em i { display:block; height:100%; background:#4ade80; }
+    .mz-secres b { text-align:right; }
+    .mz-book { display:grid; gap:18px; margin-top:6px; max-height:52vh; overflow-y:auto; padding-right:4px; }
+    .mz-book h4 { font-size:15px; font-weight:600; color:#fff; margin-bottom:8px; display:flex; gap:8px; align-items:center; }
+    .mz-book h4 small { color:#777; font-weight:500; }
+    .mz-it { background:#171717; border-radius:14px; padding:12px 14px; font-size:14.5px; line-height:1.45; color:#ddd; margin-bottom:6px; }
+    .mz-it .k { display:inline-block; font-size:11.5px; font-weight:700; padding:2px 8px; border-radius:999px; margin-right:6px; vertical-align:1px; }
+    .mz-it .k.t { background:#262a55; color:#9aa1ff; } .mz-it .k.f { background:#2a1519; color:#fb7185; }
+    .mz-it b { color:#4ade80; font-weight:600; display:block; margin-top:4px; }
+    .mz-it details { margin-top:6px; } .mz-it summary { cursor:pointer; color:#8a8a8a; font-size:13.5px; }
+    .mz-it details div { margin-top:6px; white-space:pre-wrap; color:#cfcfcf; max-height:200px; overflow-y:auto; }
+    @media (max-width:640px) {
+      .mz-nav .fc-btn { flex:1; padding:0 12px; } .mz-nav .sp { display:none; } .mz-grid button { width:34px; height:34px; }
+      .mz-secres div { grid-template-columns:minmax(0,1fr) 70px 42px; } .mz-timer { height:36px; padding:0 12px; font-size:15px; }
+    }
+  </style>
+  <div class="fc" id="mz" role="dialog" aria-modal="true" aria-label="Mashq">
+    <div class="fc-top"><div class="t"><b id="mzTitle"></b><small id="mzSub"></small></div><span class="mz-timer" id="mzTimer" hidden></span><button class="fc-x" id="mzX" aria-label="Yopish">×</button></div>
+    <div class="fc-bar"><i id="mzBar"></i></div>
+    <div class="fc-body"><div class="fc-pane" id="mzPane"></div></div>
+  </div>
+  <script>
+  document.addEventListener("eyuf:ready", function () {
+    if (typeof DB === "undefined" || !window.EYUF_SYNC) return;
+    const $ = (id) => document.getElementById(id);
+    const DAY = 86400000, INT = [0, 1, 3, 7, 14, 30, 60], DAILY_N = 10, BONUS = 20;
+    const slug = (k) => String(k).replace(/_/g, "-");
+    const link = (sec) => "#" + (sec.p === "mut" ? "soha-" : "hudud-") + slug(sec.k);
+    const dayKey = (t) => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+    const fmtN = (n) => n.toLocaleString("en-US");
+    const OY = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
+    const fdate = (t) => { const d = new Date(t); return d.getDate() + "-" + OY[d.getMonth()]; };
+    const ftime = (t) => { const d = new Date(t); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+    const shuffle = (a, rnd = Math.random) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const G = (k) => EYUF_SYNC.get(k);
+    const ROUTES = ["#kunlik", "#imtihon", "#xatolar"];
+
+    // ---------- savollar indeksi ----------
+    const SECS = [], ITEMS = [], MC = [];
+    for (const p of ["mut", "man"]) for (const k of Object.keys(DB[p])) {
+      const sec = { p, k, s: DB[p][k] }; SECS.push(sec);
+      for (const it of sec.s.questions) {
+        const id = qid(it); ITEMS.push({ sec, it, id });
+        (it.mc || []).forEach((m, j) => MC.push({ sec, it, m, id: id + "_" + j }));
+      }
+    }
+    const byId = new Map(); ITEMS.forEach((x) => { if (!byId.has(x.id)) byId.set(x.id, x); });
+    const mcById = new Map(MC.map((x) => [x.id, x]));
+    const secKey = (sec) => sec.p + ":" + sec.k;
+    const secByKey = new Map(SECS.map((s) => [secKey(s), s]));
+    const ansOf = (it) => it.a || (window.OWN && OWN.get(it)) || "";
+
+    function activeSecs() {
+      const fc = G("fc"), mc = G("mc"), out = new Set();
+      for (const x of ITEMS) if (learned[x.id] || fc[x.id]) out.add(x.sec);
+      for (const x of MC) if (mc[x.id]) out.add(x.sec);
+      return out;
+    }
+    function mistakes() {
+      const fc = G("fc"), mc = G("mc"), seen = new Set();
+      const mcW = MC.filter((x) => mc[x.id] && !mc[x.id].l);
+      const fcW = ITEMS.filter((x) => { const r = fc[x.id]; if (!r || r.b !== 0 || seen.has(x.id)) return false; seen.add(x.id); return true; });
+      return { mcW, fcW, n: mcW.length + fcW.length };
+    }
+    function dailyInfo() {
+      const dy = G("dy"), today = dayKey(Date.now());
+      let xp = 0, week = 0; const wk = new Set([...Array(7)].map((_, i) => dayKey(Date.now() - i * DAY)));
+      for (const d in dy) { xp += dy[d].xp || 0; if (wk.has(d)) week += dy[d].xp || 0; }
+      let streak = 0;
+      for (let i = dy[today] && dy[today].done ? 0 : 1; i < 400; i++) { const r = dy[dayKey(Date.now() - i * DAY)]; if (r && r.done) streak++; else break; }
+      return { today: dy[today] || null, xp, week, streak };
+    }
+
+    // ---------- oyna ----------
+    const mz = $("mz"), pane = $("mzPane");
+    let R = null, timer = null, back = "", closeArm = 0;
+    function openO(title) {
+      $("mzTitle").textContent = title; $("mzTimer").hidden = true; $("mzBar").style.width = "0";
+      mz.classList.add("on"); document.documentElement.style.overflow = "hidden";
+    }
+    function closeO(force) {
+      if (!force && R && R.exam && !R.done && Date.now() - closeArm > 4000) { closeArm = Date.now(); $("mzSub").textContent = "Test hali tugamadi. Chiqish uchun × ni yana bir marta bosing."; return; }
+      clearInterval(timer); timer = null; R = null; closeArm = 0;
+      mz.classList.remove("on"); document.documentElement.style.overflow = "";
+      EYUF_SYNC.flush && EYUF_SYNC.flush();
+      if (ROUTES.includes(location.hash)) {
+        if (back === "#natija" || /^#(soha|hudud)-/.test(back)) location.hash = back;
+        else history.replaceState(null, "", back || location.pathname + location.search);
+      }
+      paintHome(); refreshNatija();
+    }
+    $("mzX").onclick = () => closeO();
+    const sub = (t) => { $("mzSub").textContent = t; };
+    const bar = (p) => { $("mzBar").style.width = Math.round(p * 100) + "%"; };
+    const tag = (x) => `<span class="fc-tag">${esc(x.sec.s.icon + " " + x.sec.s.name)}${x.it.cat ? " · " + esc(x.it.cat) : ""}</span>`;
+    const mix = (x) => ({ ...x, o: shuffle(x.m.slice(1).map((t, i) => ({ t, ok: i === 0 }))) });
+    function plan(id, r) { // flashcard bilan bir xil Leitner qoidasi
+      const old = G("fc")[id] || { b: 0 }, now = Date.now();
+      if (r === 0) return { b: 0, d: now + 10 * 60000 };
+      if (r === 1) { const b = Math.max(1, old.b); return { b, d: now + Math.max(0.5, INT[b] / 2) * DAY }; }
+      const b = Math.min(INT.length - 1, old.b + 1); return { b, d: now + INT[b] * DAY };
+    }
+    function putMC(x, ok) { const old = G("mc")[x.id] || {}; EYUF_SYNC.put("mc", x.id, { c: (old.c || 0) + (ok ? 1 : 0), w: (old.w || 0) + (ok ? 0 : 1), l: ok ? 1 : 0 }); }
+    function putEx(k, s, n, ok, extra) { EYUF_SYNC.put("ex", "x" + Date.now().toString(36), { k, s, n, ok, ...(extra || {}) }); }
+
+    // ---------- umumiy savol oqimi (kunlik vazifa va xatolar ustida ishlash) ----------
+    // R = { title, q: [{t:"mc", x, o} | {t:"fc", x}], i, ok, xp, wrong: [], onAnswer, onEnd }
+    function step() {
+      if (R.i >= R.q.length) return R.onEnd();
+      const e = R.q[R.i]; R.answered = false; R.shown = false;
+      bar(R.i / R.q.length); sub(`${R.i + 1} / ${R.q.length} savol · ${R.ok} to'g'ri${R.xpOn ? " · " + R.xp + " XP" : ""}`);
+      const nextT = R.i + 1 < R.q.length ? "Keyingi savol" : "Natijani ko'rish";
+      if (e.t === "mc") {
+        pane.innerHTML = `<div class="fc-in"><div class="mq-q">${tag(e.x)}<div class="mq-s">${esc(e.x.m[0])}</div></div>
+          <div class="mq-opts">${e.x.o.map((o, i) => `<button class="mq-o" data-i="${i}"><i>${"ABCD"[i]}</i><span>${esc(o.t)}</span></button>`).join("")}</div>
+          <div class="mq-fb" id="mzFb"><span class="v" id="mzV"></span><button class="fc-btn" id="mzNext">${nextT} →</button></div>
+          <div class="fc-keys">1–4 — javob tanlash · Enter — keyingi savol</div></div>`;
+        pane.querySelectorAll(".mq-o").forEach((b) => b.onclick = () => answerMC(+b.dataset.i));
+      } else {
+        const a = ansOf(e.x.it);
+        pane.innerHTML = `<div class="fc-in"><div class="mq-q">${tag(e.x)}<div class="mq-s">${esc(e.x.it.q)}</div></div>
+          <div class="mz-ans" id="mzAns" hidden><strong>${e.x.it.a ? "Javob" : "✍️ Mening javobim"}</strong>${esc(a)}</div>
+          <button class="fc-flipbtn" id="mzFlip">Javobni eslang, keyin ko'ring</button>
+          <div class="fc-rate" id="mzRate"><button class="r0" data-r="0">Bilmadim<small>xatolar daftariga</small></button><button class="r1" data-r="1">Qiyin<small>tez orada yana</small></button><button class="r2" data-r="2">Bildim<small>keyinroq takror</small></button></div>
+          <div class="fc-keys">Space — javobni ochish · 1 / 2 / 3 — baholash</div></div>`;
+        $("mzFlip").onclick = reveal;
+        pane.querySelectorAll("[data-r]").forEach((b) => b.onclick = () => rateFC(+b.dataset.r));
+      }
+      const nx = $("mzNext"); if (nx) nx.onclick = next;
+    }
+    function answerMC(i) {
+      const e = R.q[R.i]; if (R.answered || !e || e.t !== "mc") return;
+      R.answered = true; const ok = e.x.o[i].ok;
+      putMC(e.x, ok); if (ok) R.ok++; else R.wrong.push(e);
+      R.xp += ok ? 10 : 2; R.onAnswer && R.onAnswer();
+      pane.querySelectorAll(".mq-o").forEach((b, j) => { b.disabled = true; b.classList.add(e.x.o[j].ok ? "ok" : j === i ? "bad" : "dim"); });
+      const v = $("mzV"); v.className = "v " + (ok ? "ok" : "bad");
+      v.innerHTML = (ok ? "✓ To'g'ri!" : "✗ Noto'g'ri. To'g'ri javob yashil rangda.") + (R.xpOn ? ` <span class="mz-xp">+${ok ? 10 : 2} XP</span>` : "");
+      $("mzFb").classList.add("on"); $("mzNext").focus();
+      sub(`${R.i + 1} / ${R.q.length} savol · ${R.ok} to'g'ri${R.xpOn ? " · " + R.xp + " XP" : ""}`);
+    }
+    function reveal() {
+      if (R.shown) return; R.shown = true;
+      $("mzAns").hidden = false; $("mzFlip").style.display = "none"; $("mzRate").classList.add("on");
+    }
+    function rateFC(r) {
+      const e = R.q[R.i]; if (!R.shown || R.answered || !e || e.t !== "fc") return;
+      R.answered = true;
+      EYUF_SYNC.put("fc", e.x.id, plan(e.x.id, r));
+      if (r === 2) R.ok++; if (r === 0) R.wrong.push(e);
+      R.xp += [2, 6, 10][r]; R.onAnswer && R.onAnswer();
+      next();
+    }
+    function next() { if (!R.answered) return; R.i++; step(); }
+    function endScreen(h, p, extra) {
+      bar(1); sub("Tugadi");
+      const n = R.q.length;
+      pane.innerHTML = `<div class="fc-end fc-in"><h2>${h}</h2><p>${p}</p>
+        <div class="fc-nums fc-res"><div class="green"><b>${R.ok}</b>to'g'ri / bildim</div><div class="red"><b>${n - R.ok}</b>xato yoki qiyin</div><div class="amber"><b>${R.xp}</b>XP</div></div>
+        ${R.wrong.length ? `<div class="mq-wrong">${R.wrong.map((e) => e.t === "mc" ? `<div>${esc(e.x.m[0])}<br><b>✓ ${esc(e.x.m[1])}</b></div>` : `<div>${esc(e.x.it.q)}<br><b style="color:#fb7185">Flashcard: "Bilmadim" — xatolar daftarida turibdi</b></div>`).join("")}</div>` : ""}
+        <div class="fc-acts">${extra || ""}<button class="fc-btn ghost" id="mzDone">Yopish</button></div></div>`;
+      $("mzDone").onclick = () => closeO(true);
+    }
+
+    // ---------- 1) KUNLIK VAZIFA ----------
+    function rng(seed) { let h = 1779033703 ^ seed.length; for (let i = 0; i < seed.length; i++) { h = Math.imul(h ^ seed.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
+      return () => { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; }
+    function buildDaily(today) {
+      const fc = G("fc"), mc = G("mc"), now = Date.now(), rnd = rng(today + ":" + EYUF.user.id);
+      const act = activeSecs(), inAct = (x) => !act.size || act.has(x.sec);
+      let mcs = MC.filter(inAct); if (mcs.length < 4) mcs = MC.slice();
+      const mtier = (x) => { const r = mc[x.id]; return !r ? 1 : r.l ? 2 : 0; }; // avval xatolar, keyin yangilari
+      const mPick = shuffle(mcs, rnd).sort((a, b) => mtier(a) - mtier(b)).slice(0, 4);
+      let fcs = ITEMS.filter((x) => inAct(x) && ansOf(x.it)); if (fcs.length < DAILY_N) fcs = ITEMS.filter((x) => ansOf(x.it));
+      const ftier = (x) => { const r = fc[x.id]; return !r ? 1 : r.d <= now ? 0 : 2; }; // avval takrorlash vaqti kelganlari, keyin yangilari
+      const seen = new Set(), fPick = [];
+      for (const x of shuffle(fcs, rnd).sort((a, b) => ftier(a) - ftier(b))) { if (seen.has(x.id)) continue; seen.add(x.id); fPick.push(x); if (fPick.length >= DAILY_N - mPick.length) break; }
+      const q = []; let a = 0, b = 0; // aralashtirib: 2 flashcard, 1 test
+      while (a < mPick.length || b < fPick.length) { for (let j = 0; j < 2 && b < fPick.length; j++) q.push("f:" + fPick[b++].id); if (a < mPick.length) q.push("m:" + mPick[a++].id); }
+      return q.slice(0, DAILY_N);
+    }
+    function openDaily() {
+      const today = dayKey(Date.now()); let d = G("dy")[today];
+      openO("🎯 Kunlik vazifa");
+      if (!d) { d = { q: buildDaily(today), i: 0, ok: 0, xp: 0, done: 0 }; EYUF_SYNC.put("dy", today, d); d = G("dy")[today]; }
+      const info = dailyInfo();
+      if (d.done) {
+        bar(1); sub("Bugungi vazifa bajarildi");
+        pane.innerHTML = `<div class="fc-end fc-in"><h2>Bugungi vazifa bajarildi ✓</h2>
+          <p>Bugun ${d.ok}/${d.q.length} to'g'ri, ${d.xp} XP oldingiz. Yangi vazifa ertaga ertalab tayyor bo'ladi. Istasangiz, xatolaringiz ustida ishlang yoki imtihon rejimini sinab ko'ring.</p>
+          <div class="fc-nums"><div class="amber"><b>${d.xp}</b>bugungi XP</div><div class="red"><b>${info.streak}</b>kun ketma-ket 🔥</div><div class="blue"><b>${info.week}</b>shu hafta XP</div><div class="green"><b>${info.xp}</b>jami XP</div></div>
+          <div class="fc-acts"><a class="fc-btn" href="#xatolar">Xatolar daftari</a><a class="fc-btn ghost" href="#imtihon">Imtihon rejimi</a><button class="fc-btn ghost" id="mzDone">Yopish</button></div></div>`;
+        $("mzDone").onclick = () => closeO(true); return;
+      }
+      const q = d.q.map((s) => s[0] === "m" ? (mcById.get(s.slice(2)) && { t: "mc", x: mix(mcById.get(s.slice(2))) }) : (byId.get(s.slice(2)) && { t: "fc", x: byId.get(s.slice(2)) })).filter(Boolean);
+      if (!q.length) { pane.innerHTML = `<div class="fc-start fc-in"><h2>Bugun savol topilmadi</h2><p>Savollar bazasi yuklanmagan bo'lishi mumkin. Sahifani yangilab ko'ring.</p></div>`; return; }
+      const start = () => {
+        R = { q, i: Math.min(d.i || 0, q.length), ok: d.ok || 0, xp: d.xp || 0, wrong: [], xpOn: true,
+          onAnswer() { EYUF_SYNC.put("dy", today, { ...G("dy")[today], i: R.i + 1, ok: R.ok, xp: R.xp }); },
+          onEnd() {
+            R.xp += BONUS;
+            EYUF_SYNC.put("dy", today, { ...G("dy")[today], i: R.q.length, ok: R.ok, xp: R.xp, done: 1 });
+            putEx("kunlik", "", R.q.length, R.ok);
+            const s = dailyInfo().streak;
+            endScreen(R.ok >= R.q.length * .7 ? "Bugungi vazifa bajarildi! 🎉" : "Vazifa bajarildi, davom etamiz 💪",
+              `${R.q.length} ta savoldan ${R.ok} tasi to'g'ri. Vazifani tugatganingiz uchun +${BONUS} XP bonus. Ketma-ket ${s} kun 🔥 Ertaga yangi 10 ta savol tayyor bo'ladi.`,
+              R.wrong.length ? `<a class="fc-btn" href="#xatolar">Xatolar daftari</a>` : "");
+          } };
+        step();
+      };
+      if (d.i > 0) return start(); // boshlangan vazifani davom ettirish
+      sub("Har kuni 10 ta savol");
+      const nMc = q.filter((e) => e.t === "mc").length;
+      pane.innerHTML = `<div class="fc-start fc-in"><h2>Bugungi 10 ta savol</h2>
+        <p>Sizning sohalaringizdan tanlangan ${q.length - nMc} ta flashcard va ${nMc} ta variantli savol. Avval takrorlash vaqti kelgan va xato qilingan savollar beriladi. Har kuni bajarsangiz, ketma-ket kunlar (streak) o'sib boradi.</p>
+        <div class="fc-nums"><div class="amber"><b>${info.xp}</b>jami XP</div><div class="red"><b>${info.streak}</b>kun ketma-ket 🔥</div><div class="blue"><b>${info.week}</b>shu hafta XP</div><div class="green"><b>+${BONUS}</b>tugatish bonusi</div></div>
+        <ul class="mz-rules"><li>To'g'ri javob yoki "Bildim": +10 XP</li><li>"Qiyin": +6 XP, xato yoki "Bilmadim": +2 XP (urinish ham hisob)</li><li>Xato qilingan savollar xatolar daftariga tushadi</li></ul>
+        <div class="fc-acts"><button class="fc-btn" id="mzGo">Boshlash →</button></div></div>`;
+      $("mzGo").onclick = start; $("mzGo").focus();
+    }
+
+    // ---------- 2) IMTIHON REJIMI ----------
+    const eopt = { scope: "", size: 20 };
+    function examPool(scope) {
+      if (scope === "all") return MC.slice();
+      if (scope === "my") { const a = activeSecs(); return MC.filter((x) => a.has(x.sec)); }
+      const s = secByKey.get(scope); return s ? MC.filter((x) => x.sec === s) : [];
+    }
+    function openExam() {
+      openO("⏱ Imtihon rejimi"); sub("Testni sozlang");
+      const my = examPool("my").length;
+      if (!eopt.scope) eopt.scope = my >= 10 ? "my" : "all";
+      const pool = examPool(eopt.scope), sizes = [10, 20, 30, 50];
+      if (eopt.size > pool.length) eopt.size = sizes.filter((s) => s <= pool.length).pop() || pool.length;
+      const secOpts = SECS.map((s) => ({ s, n: MC.filter((x) => x.sec === s).length })).filter((o) => o.n >= 5).sort((a, b) => b.n - a.n);
+      const n = Math.min(eopt.size, pool.length);
+      pane.innerHTML = `<div class="fc-start fc-in"><h2>Haqiqiy imtihonga o'xshash test</h2>
+        <p>Vaqt cheklangan. Savollar orasida erkin yurasiz, javobni o'zgartirasiz va shubhali savolni belgilab qo'yasiz. To'g'ri javoblar faqat oxirida ko'rsatiladi.</p>
+        <div class="fc-opt"><span>Savollar qayerdan</span><select class="mz-sel" id="mzScope">
+          <option value="my" ${my ? "" : "disabled"}>Mening sohalarim (${my} savol)</option>
+          <option value="all">Butun baza (${MC.length} savol)</option>
+          ${secOpts.map((o) => `<option value="${secKey(o.s)}">${esc(o.s.icon + " " + o.s.name)} (${o.n})</option>`).join("")}</select></div>
+        <div class="fc-opt"><span>Savollar soni</span><div class="fc-seg">${sizes.map((s) => `<button data-v="${s}" ${s > pool.length && s !== sizes[0] ? "disabled" : ""}>${s} ta</button>`).join("")}</div></div>
+        <ul class="mz-rules"><li>${n} ta savol, vaqt: ${n} daqiqa (har savolga 1 daqiqa)</li><li>Vaqt tugasa, test avtomatik yakunlanadi</li><li>Oxirida ball, bo'limlar bo'yicha tahlil va xatolar ro'yxati</li></ul>
+        <div class="fc-acts"><button class="fc-btn" id="mzGo" ${n ? "" : "disabled"}>Testni boshlash →</button></div></div>`;
+      $("mzScope").value = eopt.scope;
+      $("mzScope").onchange = (e) => { eopt.scope = e.target.value; openExam(); };
+      pane.querySelectorAll(".fc-seg button").forEach((b) => { b.classList.toggle("on", +b.dataset.v === eopt.size); b.onclick = () => { eopt.size = +b.dataset.v; openExam(); }; });
+      $("mzGo").onclick = () => examBegin(pool, n);
+    }
+    function examBegin(pool, n) {
+      const mc = G("mc"), tier = (x) => { const r = mc[x.id]; return !r ? 0 : r.l ? 2 : 1; };
+      const q = shuffle(pool.slice()).sort((a, b) => tier(a) - tier(b)).slice(0, n);
+      R = { exam: true, q: shuffle(q).map((x) => ({ x: mix(x), a: -1, f: false })), i: 0, t0: Date.now(), end: Date.now() + n * 60000, confirm: false };
+      $("mzTimer").hidden = false; tick(); clearInterval(timer); timer = setInterval(tick, 1000);
+      examShow();
+    }
+    function tick() {
+      if (!R || !R.exam || R.done) return;
+      const left = Math.max(0, Math.ceil((R.end - Date.now()) / 1000)), el = $("mzTimer");
+      el.textContent = "⏱ " + String(Math.floor(left / 60)).padStart(2, "0") + ":" + String(left % 60).padStart(2, "0");
+      el.classList.toggle("low", left <= 60);
+      if (!left) examFinish(true);
+    }
+    function examShow() {
+      const e = R.q[R.i], N = R.q.length, answered = R.q.filter((z) => z.a >= 0).length;
+      bar(answered / N); sub(`${R.i + 1} / ${N} savol · ${answered} ta javob berildi`);
+      pane.innerHTML = `<div class="fc-in"><div class="mq-q">${tag(e.x)}<div class="mq-s">${esc(e.x.m[0])}</div></div>
+        <div class="mq-opts">${e.x.o.map((o, i) => `<button class="mq-o ${e.a === i ? "sel" : ""}" data-i="${i}"><i>${"ABCD"[i]}</i><span>${esc(o.t)}</span></button>`).join("")}</div>
+        <div class="mz-nav"><button class="fc-btn ghost" id="mzPrev" ${R.i ? "" : "disabled"}>← Oldingi</button><button class="fc-btn ghost flag ${e.f ? "on" : ""}" id="mzFlag">🚩 ${e.f ? "Belgilangan" : "Belgilash"}</button><span class="sp"></span>
+          ${R.i + 1 < N ? `<button class="fc-btn" id="mzNx">Keyingi →</button>` : `<button class="fc-btn" id="mzFin">Testni yakunlash</button>`}</div>
+        ${R.confirm ? `<div class="mz-confirm"><span>${N - answered} ta savol javobsiz qoldi${R.q.some((z) => z.f) ? ", belgilanganlar ham bor" : ""}. Baribir yakunlaysizmi?</span><button class="fc-btn" id="mzYes">Ha, yakunlash</button><button class="fc-btn ghost" id="mzNo">Davom etish</button></div>` : ""}
+        <div class="mz-grid">${R.q.map((z, j) => `<button data-j="${j}" class="${z.a >= 0 ? "a" : ""} ${z.f ? "f" : ""} ${j === R.i ? "cur" : ""}" aria-label="${j + 1}-savol">${j + 1}</button>`).join("")}</div>
+        <div class="mz-legend"><span><i style="background:#262a55"></i>javob berilgan</span><span><i style="background:#fbbf24;border-radius:50%"></i>belgilangan</span><span><i style="background:#141414;border:1px solid #333"></i>javobsiz</span>${R.i + 1 < N ? `<span style="margin-left:auto"><a href="#" id="mzFin2" style="color:#9aa1ff">Testni yakunlash</a></span>` : ""}</div>
+        <div class="fc-keys">1–4 — javob · ← → — savollar orasida · F — belgilash</div></div>`;
+      pane.querySelectorAll(".mq-o").forEach((b) => b.onclick = () => { e.a = +b.dataset.i; R.confirm = false; examShow(); });
+      pane.querySelectorAll(".mz-grid button").forEach((b) => b.onclick = () => go(+b.dataset.j));
+      $("mzPrev").onclick = () => go(R.i - 1);
+      $("mzFlag").onclick = () => { e.f = !e.f; examShow(); };
+      if ($("mzNx")) $("mzNx").onclick = () => go(R.i + 1);
+      const fin = () => { const un = R.q.filter((z) => z.a < 0).length; if (un && !R.confirm) { R.confirm = true; examShow(); } else examFinish(false); };
+      if ($("mzFin")) $("mzFin").onclick = fin;
+      if ($("mzFin2")) $("mzFin2").onclick = (ev) => { ev.preventDefault(); fin(); };
+      if ($("mzYes")) $("mzYes").onclick = () => examFinish(false);
+      if ($("mzNo")) $("mzNo").onclick = () => { R.confirm = false; examShow(); };
+    }
+    function go(j) { if (!R || R.done || j < 0 || j >= R.q.length) return; R.i = j; examShow(); }
+    function examFinish(timeout) {
+      if (!R || R.done) return; R.done = true; clearInterval(timer); timer = null;
+      const N = R.q.length, used = Math.round((Math.min(Date.now(), R.end) - R.t0) / 1000);
+      let ok = 0; const bySec = new Map(), bad = [];
+      R.q.forEach((z) => {
+        const good = z.a >= 0 && z.x.o[z.a].ok; if (good) ok++;
+        if (z.a >= 0) putMC(z.x, good);
+        if (!good) bad.push(z);
+        const s = bySec.get(z.x.sec) || { n: 0, ok: 0 }; s.n++; if (good) s.ok++; bySec.set(z.x.sec, s);
+      });
+      const un = R.q.filter((z) => z.a < 0).length, p = Math.round(ok * 100 / N);
+      putEx("imtihon", eopt.scope, N, ok, { sec: used });
+      $("mzTimer").hidden = true; bar(1); sub(timeout ? "Vaqt tugadi" : "Test yakunlandi");
+      const secs = [...bySec.entries()].sort((a, b) => a[1].ok / a[1].n - b[1].ok / b[1].n);
+      pane.innerHTML = `<div class="fc-end fc-in"><h2>${timeout ? "Vaqt tugadi. " : ""}${p >= 80 ? "Ajoyib natija! 🎉" : p >= 50 ? "Yaxshi, yana biroz mashq kerak" : "Xatolar ustida ishlaymiz"}</h2>
+        <p>${N} ta savoldan ${ok} tasi to'g'ri (${p}%). Sarflangan vaqt: ${Math.floor(used / 60)} daqiqa ${used % 60} soniya. Xato javoblar xatolar daftariga tushdi.</p>
+        <div class="fc-nums"><div class="blue"><b>${p}%</b>ball</div><div class="green"><b>${ok}</b>to'g'ri</div><div class="red"><b>${N - ok - un}</b>xato</div><div><b>${un}</b>javobsiz</div></div>
+        ${secs.length > 1 ? `<div class="fc-opt"><span>Bo'limlar bo'yicha (eng zaifi tepada)</span><div class="mz-secres">${secs.map(([s, v]) => `<div><span>${esc(s.s.icon + " " + s.s.name)}</span><em><i style="width:${Math.round(v.ok * 100 / v.n)}%"></i></em><b>${v.ok}/${v.n}</b></div>`).join("")}</div></div>` : ""}
+        <div class="mz-grid">${R.q.map((z, j) => `<button data-j="${j}" class="${z.a >= 0 && z.x.o[z.a].ok ? "ok" : "bad"}">${j + 1}</button>`).join("")}</div>
+        ${bad.length ? `<div class="mq-wrong">${bad.map((z) => `<div>${R.q.indexOf(z) + 1}. ${esc(z.x.m[0])}<br>${z.a >= 0 ? `<span style="color:#fb7185">✗ ${esc(z.x.o[z.a].t)}</span><br>` : `<span style="color:#888">javob berilmagan</span><br>`}<b>✓ ${esc(z.x.m[1])}</b></div>`).join("")}</div>` : ""}
+        <div class="fc-acts"><button class="fc-btn" id="mzAgain">Yangi test</button>${bad.length ? `<a class="fc-btn ghost" href="#xatolar">Xatolar daftari</a>` : ""}<button class="fc-btn ghost" id="mzDone">Yopish</button></div></div>`;
+      $("mzAgain").onclick = () => { R = null; openExam(); };
+      $("mzDone").onclick = () => closeO(true);
+    }
+
+    // ---------- 3) XATOLAR DAFTARI ----------
+    let bfilter = "all";
+    function openBook() {
+      openO("📕 Xatolar daftari"); R = null;
+      const m = mistakes(), list = (bfilter === "mc" ? [] : m.fcW.map((x) => ({ t: "fc", x }))).concat(bfilter === "fc" ? [] : m.mcW.map((x) => ({ t: "mc", x })));
+      sub(m.n ? `${m.n} ta savol qayta ishlashni kutyapti` : "Xato yo'q");
+      bar(0);
+      if (!m.n) {
+        pane.innerHTML = `<div class="fc-start fc-in"><h2>Xatolar daftari bo'sh 🎉</h2>
+          <p>Testda noto'g'ri javob bergan yoki flashcardda "Bilmadim" bosgan savollaringiz shu yerga avtomatik tushadi. Ularni qayta ishlab, to'g'ri javob bersangiz, daftardan chiqadi.</p>
+          <div class="fc-acts"><a class="fc-btn" href="#kunlik">Kunlik vazifa</a><a class="fc-btn ghost" href="#imtihon">Imtihon rejimi</a></div></div>`;
+        return;
+      }
+      const groups = new Map(); list.forEach((e) => { const g = groups.get(e.x.sec) || []; g.push(e); groups.set(e.x.sec, g); });
+      const LIM = 150; let shown = 0;
+      const item = (e) => e.t === "mc" ? `<div class="mz-it"><span class="k t">Test</span>${esc(e.x.m[0])}<b>✓ ${esc(e.x.m[1])}</b></div>`
+        : `<div class="mz-it"><span class="k f">Flashcard</span>${esc(e.x.it.q)}${ansOf(e.x.it) ? `<details><summary>Javobni ko'rish</summary><div>${esc(ansOf(e.x.it))}</div></details>` : ""}</div>`;
+      const html = [...groups.entries()].sort((a, b) => b[1].length - a[1].length).map(([s, g]) => {
+        if (shown >= LIM) return ""; const part = g.slice(0, LIM - shown); shown += part.length;
+        return `<div><h4>${esc(s.s.icon + " " + s.s.name)} <small>${g.length} ta</small></h4>${part.map(item).join("")}</div>`;
+      }).join("");
+      pane.innerHTML = `<div class="fc-start fc-in"><h2>Xatolar daftari</h2>
+        <p>Noto'g'ri javob bergan va "Bilmadim" degan savollaringiz. Qayta ishlang: to'g'ri topsangiz yoki "Bildim" desangiz, savol daftardan chiqadi.</p>
+        <div class="fc-nums"><div class="red"><b>${m.n}</b>jami</div><div class="blue"><b>${m.mcW.length}</b>test xatosi</div><div class="amber"><b>${m.fcW.length}</b>flashcard "bilmadim"</div><div><b>${groups.size}</b>bo'lim</div></div>
+        <div class="fc-opt"><div class="fc-seg"><button data-v="all">Hammasi</button><button data-v="mc" ${m.mcW.length ? "" : "disabled"}>Faqat test</button><button data-v="fc" ${m.fcW.length ? "" : "disabled"}>Faqat flashcard</button></div></div>
+        <div class="fc-acts" style="margin:0 0 18px"><button class="fc-btn" id="mzGo" ${list.length ? "" : "disabled"}>Xatolarni qayta ishlash (${Math.min(20, list.length)} ta) →</button></div>
+        <div class="mz-book">${html}${list.length > LIM ? `<p class="fc-keys">Yana ${list.length - LIM} ta savol bor: qayta ishlaganingiz sari ro'yxat qisqaradi.</p>` : ""}</div></div>`;
+      pane.querySelectorAll(".fc-seg button").forEach((b) => { b.classList.toggle("on", b.dataset.v === bfilter); b.onclick = () => { bfilter = b.dataset.v; openBook(); }; });
+      $("mzGo").onclick = () => {
+        const q = shuffle(list.slice()).slice(0, 20).map((e) => e.t === "mc" ? { t: "mc", x: mix(e.x) } : e);
+        $("mzTitle").textContent = "📕 Xatolar ustida ishlash";
+        R = { q, i: 0, ok: 0, xp: 0, wrong: [], xpOn: false,
+          onEnd() {
+            putEx("xatolar", "", R.q.length, R.ok);
+            const left = mistakes().n;
+            endScreen(R.ok === R.q.length ? "Hammasi tuzatildi! 🎉" : "Yaxshi ish, davom etamiz",
+              `${R.q.length} ta savoldan ${R.ok} tasini endi bilasiz va ular daftardan chiqdi. Daftarda ${left} ta savol qoldi.`,
+              left ? `<button class="fc-btn" id="mzMore">Yana qayta ishlash</button>` : "");
+            if ($("mzMore")) $("mzMore").onclick = openBook;
+          } };
+        step();
+      };
+    }
+
+    // ---------- klaviatura ----------
+    document.addEventListener("keydown", (e) => {
+      if (!mz.classList.contains("on")) return;
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); return closeO(); }
+      if (!R || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+      const k = e.key.toLowerCase(), n = "1234".indexOf(k);
+      if (R.exam) {
+        if (R.done) return;
+        if (n >= 0) { R.q[R.i].a = n; R.confirm = false; examShow(); }
+        else if (e.key === "ArrowRight") go(R.i + 1); else if (e.key === "ArrowLeft") go(R.i - 1);
+        else if (k === "f") { R.q[R.i].f = !R.q[R.i].f; examShow(); }
+        return;
+      }
+      const cur = R.q && R.q[R.i]; if (!cur) return;
+      if (cur.t === "mc") { if (n >= 0 && !R.answered) { e.preventDefault(); answerMC(n); } else if (e.key === "Enter" && R.answered && e.target.tagName !== "A") { e.preventDefault(); next(); } }
+      else if (e.key === " " || (e.key === "Enter" && !R.shown)) { if (e.target.tagName === "BUTTON" && e.key === "Enter") return; e.preventDefault(); reveal(); }
+      else if (R.shown && ["1", "2", "3"].includes(e.key)) rateFC(+e.key - 1);
+    }, true);
+
+    // ---------- yo'nalish (#kunlik, #imtihon, #xatolar) ----------
+    function route(prev) {
+      const h = location.hash;
+      if (!ROUTES.includes(h)) { if (mz.classList.contains("on") && !R) closeO(true); return; }
+      if (prev !== undefined && !ROUTES.includes(prev)) back = prev;
+      if (R && R.exam && !R.done && h !== "#imtihon") { history.replaceState(null, "", "#imtihon"); return; }
+      clearInterval(timer); timer = null; R = null;
+      if (h === "#kunlik") openDaily(); else if (h === "#imtihon") openExam(); else openBook();
+    }
+    addEventListener("hashchange", (e) => route(e.oldURL ? new URL(e.oldURL).hash : ""));
+
+    // ---------- bosh sahifa: raqamlar va "Mashq markazi" ----------
+    const total = ITEMS.length, withAns = ITEMS.filter((x) => x.it.a).length;
+    const heroIn = document.querySelector(".mx-hero-in");
+    if (heroIn && !document.querySelector(".mm-stats")) {
+      const st = document.createElement("div"); st.className = "mm-stats";
+      st.innerHTML = `<div><b>${fmtN(total)}</b><span>savol</span></div><div><b>${SECS.length}</b><span>soha va hudud</span></div><div><b>${fmtN(withAns)}</b><span>tayyor javob</span></div><div><b>${MC.length}</b><span>test savoli</span></div>`;
+      heroIn.appendChild(st);
+    }
+    const hero = document.getElementById("top"), mm = document.createElement("section");
+    mm.className = "mm"; mm.id = "mashq"; mm.setAttribute("aria-label", "Mashq markazi");
+    if (hero) hero.after(mm);
+    function paintHome() {
+      if (!mm.isConnected) return;
+      const d = dailyInfo(), t = d.today, m = mistakes();
+      const dSt = t && t.done ? `✓ Bugun bajarildi · ${t.xp} XP` : t && t.i ? `Davom etish: ${t.i}/${t.q.length}` : `Bugun tayyor · ketma-ket ${d.streak} kun`;
+      mm.innerHTML = `<div class="mm-in"><h2>Mashq markazi. <span>Har kuni ozgina, lekin muntazam.</span></h2>
+        <div class="mm-grid">
+          <a class="mm-c blue" href="#kunlik"><span class="ic">🎯</span><h3>Kunlik vazifa</h3><p>Har kuni sohalaringizdan 10 ta savol. XP to'plang va ketma-ket kunlarni uzmang.</p><span class="st">${dSt}</span><span class="go">${t && t.done ? "Natijani ko'rish" : "Boshlash"} →</span></a>
+          <a class="mm-c" href="#imtihon"><span class="ic">⏱</span><h3>Imtihon rejimi</h3><p>Vaqt cheklovi, savolni belgilash, ortga qaytish va oxirida ball bilan tahlil. Xuddi haqiqiy testdagidek.</p><span class="st">${MC.length} ta test savoli</span><span class="go">Testni boshlash →</span></a>
+          <a class="mm-c dark" href="#xatolar"><span class="ic">📕</span><h3>Xatolar daftari</h3><p>Noto'g'ri javoblaringiz avtomatik shu yerga tushadi. Qayta ishlang, to'g'ri topilgani daftardan chiqadi.</p><span class="st">${m.n ? m.n + " ta savol kutyapti" : "Hozircha xato yo'q"}</span><span class="go">Ochish →</span></a>
+        </div></div>`;
+    }
+    paintHome();
+
+    // ---------- "Mening natijam" ichida: Bugun, Zaif mavzular, Oxirgi testlar ----------
+    function panel(root) {
+      const tip = root.querySelector(".ms-tip"); if (!tip || root.querySelector(".mz-pan")) return;
+      const now = Date.now(), today = dayKey(now), fc = G("fc"), mc = G("mc"), ex = G("ex"), d = dailyInfo(), t = d.today, m = mistakes();
+      let acts = 0; for (const k in fc) if (fc[k].t && dayKey(fc[k].t) === today) acts++; for (const k in mc) if (mc[k].t && dayKey(mc[k].t) === today) acts++;
+      for (const k in learned) { const v = EYUF_SYNC.all().l[k]; if (v > 1 && dayKey(v) === today) acts++; }
+      // zaif mavzular: urinishlardagi xato ulushi eng yuqori bo'limlar
+      const ws = new Map(), add = (sec, bad) => { const r = ws.get(sec) || { n: 0, w: 0 }; r.n++; if (bad) r.w++; ws.set(sec, r); };
+      const seenF = new Set();
+      for (const x of ITEMS) { const r = fc[x.id]; if (r && !seenF.has(x.id)) { seenF.add(x.id); add(x.sec, r.b === 0); } }
+      for (const x of MC) { const r = mc[x.id]; if (r) add(x.sec, !r.l); }
+      const weak = [...ws.entries()].filter(([, r]) => r.n >= 3 && r.w).sort((a, b) => b[1].w / b[1].n - a[1].w / a[1].n || b[1].w - a[1].w).slice(0, 4);
+      const last = Object.values(ex).sort((a, b) => b.t - a.t).slice(0, 5);
+      const kname = { kunlik: ["🎯", "Kunlik vazifa"], imtihon: ["⏱", "Imtihon rejimi"], xatolar: ["📕", "Xatolarni qayta ishlash"], test: ["📝", "Variantli test"] };
+      const exRow = (r) => {
+        const [ic, nm] = kname[r.k] || ["📝", "Test"], s = r.s && secByKey.get(r.s), p = r.n ? Math.round(r.ok * 100 / r.n) : 0;
+        const when = (dayKey(r.t) === today ? "bugun" : fdate(r.t)) + ", " + ftime(r.t);
+        return `<div class="mz-row"><span class="ic">${s ? esc(s.s.icon) : ic}</span><span><b>${nm}${s ? " · " + esc(s.s.name) : r.s === "my" ? " · mening sohalarim" : r.s === "all" ? " · butun baza" : ""}</b><small>${when} · ${r.ok}/${r.n}</small></span><span class="v ${p >= 80 ? "g" : p >= 50 ? "a" : "r"}">${p}%</span></div>`;
+      };
+      const box = document.createElement("div"); box.className = "mz-pan";
+      box.innerHTML = `<div class="ms-box"><h3>Bugun <small>${fdate(now)}</small></h3>
+          <div class="mz-today"><div><b>${acts}</b>ta harakat</div><div><b>${t ? t.xp || 0 : 0}</b>XP bugun</div><div><b>${d.xp}</b>jami XP</div></div>
+          <p class="mz-note">Kunlik vazifa: ${t && t.done ? "✓ bajarildi" : t && t.i ? `${t.i}/${t.q.length} savol` : "hali boshlanmagan"} · ketma-ket ${d.streak} kun 🔥</p>
+          <div class="mz-pbar"><i style="width:${t ? Math.round((t.i || 0) * 100 / (t.q.length || 10)) : 0}%"></i></div>
+          <div class="mz-gos"><a class="mz-go ${t && t.done ? "done" : ""}" href="#kunlik">${t && t.done ? "✓ Bajarildi" : t && t.i ? "Davom etish →" : "Kunlik vazifa →"}</a><a class="mz-go ghost" href="#imtihon">Imtihon rejimi</a></div></div>
+        <div class="ms-box"><h3>Zaif mavzular <small>xato ulushi bo'yicha</small></h3>
+          ${weak.length ? `<div class="mz-list">${weak.map(([s, r]) => `<a class="mz-row" href="${link(s)}"><span class="ic">${esc(s.s.icon)}</span><span><b>${esc(s.s.name)}</b><small>${r.w} ta xato / ${r.n} ta urinish</small></span><span class="v r">${Math.round(r.w * 100 / r.n)}%</span></a>`).join("")}</div>`
+            : `<p class="mz-note">Hali aniqlanmadi. Flashcard yoki test ishlaganingiz sari qaysi mavzu qiyinroq ekanini shu yerda ko'rasiz.</p>`}
+          <div class="mz-gos"><a class="mz-go ${m.n ? "" : "ghost"}" href="#xatolar">📕 Xatolar daftari${m.n ? ` (${m.n})` : ""}</a></div></div>
+        <div class="ms-box"><h3>Oxirgi testlar <small>${Object.keys(ex).length} ta</small></h3>
+          ${last.length ? `<div class="mz-list">${last.map(exRow).join("")}</div>` : `<p class="mz-note">Hali test ishlanmagan. Imtihon rejimida vaqt bilan o'zingizni sinab ko'ring.</p>`}
+          <div class="mz-gos"><a class="mz-go ghost" href="#imtihon">Yangi test →</a></div></div>`;
+      tip.after(box);
+    }
+    function refreshNatija() { const ms = $("ms"); if (ms && !ms.hidden) { const old = ms.querySelector(".mz-pan"); if (old) old.remove(); panel(ms); } }
+    document.addEventListener("eyuf:ms-paint", (e) => panel(e.detail));
+    refreshNatija();
+
+    // ---------- akkaunt menyusi ----------
+    const menuStat = document.querySelector(".gz-menu .gz-stat");
+    if (menuStat && !document.querySelector(".gz-menu .mz-m")) {
+      [["#kunlik", "🎯 Kunlik vazifa"], ["#imtihon", "⏱ Imtihon rejimi"], ["#xatolar", "📕 Xatolar daftari"]].reverse().forEach(([h, t]) => {
+        const a = document.createElement("a"); a.className = "gz-stat mz-m"; a.href = h; a.textContent = t;
+        a.onclick = () => { a.closest(".gz-menu").hidden = true; }; menuStat.after(a);
+      });
+    }
+    route("");
+  });
+  </script>
+  <!-- === /MASHQ MARKAZI === -->
 
 </body>
 </html>
