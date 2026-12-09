@@ -1189,6 +1189,8 @@
       start(content);
     }
     function start(content) {
+      const LK = content.mut && content.mut._manbalar; // umumiy foydali manbalar (admin paneldan), soha ro'yxatida ko'rinmaydi
+      if (LK) { const mut = { ...content.mut }; delete mut._manbalar; content = { ...content, mut, links: LK.links || [] }; }
       window.EYUF = { content, user, api };
       const src = $("eyufApp").textContent;
       const s = document.createElement("script");
@@ -4415,6 +4417,128 @@
   });
   </script>
   <!-- === /MASHQ MARKAZI === -->
+
+  <!-- === FOYDALI MANBALAR: YouTube videolar va havolalar (admin paneldan boshqariladi) === -->
+  <style>
+    .lk { padding:60px max(4vw,16px) 30px; }
+    .lk-in { max-width:1240px; margin:0 auto; }
+    .lk h2 { font-size:clamp(32px,4.6vw,62px); letter-spacing:-.055em; line-height:.98; font-weight:600; max-width:900px; }
+    .lk h2 span { color:#9a9a9a; }
+    .lk-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr)); gap:12px; margin-top:26px; }
+    .lk-c { position:relative; display:flex; flex-direction:column; border-radius:24px; background:#fff; color:#0d0d0d; text-decoration:none; overflow:hidden; border:none; padding:0; text-align:left; font:inherit; cursor:pointer;
+      transition:transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s; }
+    .lk-c:hover { transform:translateY(-3px); box-shadow:0 18px 40px -22px rgba(16,32,255,.45); }
+    .lk-th { position:relative; aspect-ratio:16/9; background:#111 center/cover no-repeat; }
+    .lk-th::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.35)); }
+    .lk-play { position:absolute; left:50%; top:50%; z-index:1; width:58px; height:58px; margin:-29px 0 0 -29px; border-radius:50%; background:var(--blue,#1020ff); display:grid; place-items:center; box-shadow:0 10px 30px -8px rgba(0,0,0,.5); transition:transform .2s; }
+    .lk-play::before { content:""; margin-left:4px; border-style:solid; border-width:10px 0 10px 16px; border-color:transparent transparent transparent #fff; }
+    .lk-c:hover .lk-play { transform:scale(1.08); }
+    .lk-b { padding:16px 18px 18px; display:flex; flex-direction:column; gap:6px; flex:1; }
+    .lk-src { display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:600; color:#8a8a8a; }
+    .lk-src img, .lk-src i { width:18px; height:18px; border-radius:5px; flex:none; }
+    .lk-src i { background:#eef0ff; display:grid; place-items:center; font-style:normal; font-size:11px; }
+    .lk-c h3 { font-size:17.5px; letter-spacing:-.025em; font-weight:600; line-height:1.25; overflow-wrap:anywhere; }
+    .lk-c p { color:#6f6f6f; font-size:14px; line-height:1.45; }
+    .lk-go { margin-top:auto; padding-top:6px; font-size:13.5px; font-weight:600; color:var(--blue,#1020ff); }
+    .lk-c.vid .lk-src { color:#e11d48; }
+    body.sx-open .lk-home { display:none; }
+    .lk-home { scroll-margin-top:80px; }
+    /* soha sahifasidagi blok */
+    .lk-soha { margin:26px 0 22px; }
+    .lk-soha > b { display:flex; align-items:center; gap:10px; font-size:19px; letter-spacing:-.025em; font-weight:600; margin-bottom:12px; }
+    .lk-soha > b small { color:#8a8a8a; font-weight:500; font-size:14px; }
+    .lk-soha .lk-grid { margin-top:0; grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr)); }
+    .lk-soha .lk-b { padding:13px 15px 15px; } .lk-soha .lk-c h3 { font-size:16px; }
+    /* video oynasi */
+    .lk-ov { position:fixed; inset:0; z-index:200; background:rgba(8,8,12,.86); display:none; align-items:center; justify-content:center; padding:16px; }
+    .lk-ov.on { display:flex; }
+    .lk-ov-in { width:min(1100px,100%); }
+    .lk-ov-f { position:relative; aspect-ratio:16/9; border-radius:18px; overflow:hidden; background:#000; }
+    .lk-ov-f iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+    .lk-ov-bar { display:flex; align-items:center; gap:12px; color:#fff; margin-top:12px; }
+    .lk-ov-bar b { flex:1; font-weight:600; font-size:16px; letter-spacing:-.02em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .lk-ov-bar a, .lk-ov-bar button { height:42px; padding:0 16px; border-radius:999px; border:none; font:inherit; font-weight:600; font-size:14px; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; }
+    .lk-ov-bar a { background:rgba(255,255,255,.14); color:#fff; } .lk-ov-bar button { background:#fff; color:#111; }
+    @media (max-width:520px) { .lk { padding-top:44px; } .lk-ov-bar a { display:none; } }
+  </style>
+  <div class="lk-ov" id="lkOv" role="dialog" aria-label="Video"><div class="lk-ov-in"><div class="lk-ov-f" id="lkF"></div>
+    <div class="lk-ov-bar"><b id="lkT"></b><a id="lkY" target="_blank" rel="noopener">YouTube'da ochish ↗</a><button type="button" id="lkX">Yopish ✕</button></div></div></div>
+  <script>
+  document.addEventListener("eyuf:ready", () => {
+    const $ = (id) => document.getElementById(id);
+    const E = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const C = (window.EYUF && EYUF.content) || { mut: {}, man: {} };
+    const ok = (u) => /^https?:\/\//i.test(u || "");
+    function ytId(u) {
+      try {
+        const x = new URL(u), h = x.hostname.replace(/^(www|m|music)\./, "");
+        if (h === "youtu.be") return x.pathname.slice(1, 12) || null;
+        if (h === "youtube.com" || h === "youtube-nocookie.com") {
+          if (x.searchParams.get("v")) return x.searchParams.get("v").slice(0, 11);
+          const m = x.pathname.match(/^\/(shorts|embed|live|v)\/([\w-]{11})/); if (m) return m[2];
+        }
+      } catch (e) {}
+      return null;
+    }
+    const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } };
+    function card(l, i) {
+      if (!l || !ok(l.u)) return "";
+      const id = ytId(l.u), t = l.t || (id ? "YouTube video" : host(l.u)), d = l.d ? `<p>${E(l.d)}</p>` : "";
+      if (id) return `<button type="button" class="lk-c vid" data-yt="${E(id)}" data-u="${E(l.u)}" data-t="${E(t)}">
+          <span class="lk-th" style="background-image:url('https://i.ytimg.com/vi/${E(id)}/hqdefault.jpg')"><span class="lk-play"></span></span>
+          <span class="lk-b"><span class="lk-src">▶ YouTube</span><h3>${E(t)}</h3>${d}</span></button>`;
+      const h = host(l.u);
+      return `<a class="lk-c" href="${E(l.u)}" target="_blank" rel="noopener noreferrer">
+          <span class="lk-b"><span class="lk-src"><img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(h)}&sz=64" alt="" loading="lazy" onerror="this.outerHTML='<i>🔗</i>'">${E(h)}</span>
+          <h3>${E(t)}</h3>${d}<span class="lk-go">Ochish ↗</span></span></a>`;
+    }
+    const grid = (ls) => (ls || []).map(card).join("");
+
+    // ---------- bosh sahifa: umumiy manbalar ----------
+    const gen = (C.links || []).filter((l) => l && ok(l.u));
+    if (gen.length) {
+      const sec = document.createElement("section");
+      sec.className = "lk lk-home"; sec.id = "manbalar"; sec.setAttribute("aria-label", "Foydali manbalar");
+      sec.innerHTML = `<div class="lk-in"><h2>Foydali manbalar. <span>Videolar, maqolalar va rasmiy saytlar.</span></h2><div class="lk-grid">${grid(gen)}</div></div>`;
+      const after = $("mashq") || $("top");
+      if (after) after.after(sec); else document.body.appendChild(sec);
+      if (location.hash === "#manbalar") setTimeout(() => sec.scrollIntoView({ behavior: "instant", block: "start" }), 120);
+      const menuStat = document.querySelector(".gz-menu .gz-stat");
+      if (menuStat && !document.querySelector(".gz-menu .lk-m")) {
+        const a = document.createElement("a"); a.className = "gz-stat lk-m"; a.href = "#manbalar"; a.textContent = "🔗 Foydali manbalar";
+        a.onclick = () => { a.closest(".gz-menu").hidden = true; };
+        const last = [...document.querySelectorAll(".gz-menu .gz-stat")].pop(); last.after(a);
+      }
+    }
+
+    // ---------- soha / hudud sahifasi ----------
+    const ROUTE = {};
+    const slug = (k) => String(k).replace(/_/g, "-");
+    Object.keys(C.mut || {}).forEach((k) => ROUTE["soha-" + slug(k)] = C.mut[k]);
+    Object.keys(C.man || {}).forEach((k) => ROUTE["hudud-" + slug(k)] = C.man[k]);
+    const box = document.createElement("div"); box.className = "lk-soha"; box.hidden = true;
+    const cats = $("sxCats"); if (cats) cats.before(box);
+    function soha() {
+      const s = ROUTE[decodeURIComponent(location.hash.slice(1))], ls = ((s && s.links) || []).filter((l) => l && ok(l.u));
+      box.hidden = !ls.length;
+      if (ls.length) box.innerHTML = `<b>🔗 Foydali manbalar <small>${ls.length} ta</small></b><div class="lk-grid">${grid(ls)}</div>`;
+    }
+    addEventListener("hashchange", () => setTimeout(soha, 0)); soha();
+
+    // ---------- video oynasi ----------
+    const ov = $("lkOv");
+    function close() { ov.classList.remove("on"); $("lkF").innerHTML = ""; document.documentElement.style.overflow = ""; }
+    document.addEventListener("click", (e) => {
+      const c = e.target.closest(".lk-c[data-yt]"); if (!c) return;
+      $("lkF").innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(c.dataset.yt)}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="${E(c.dataset.t)}"></iframe>`;
+      $("lkT").textContent = c.dataset.t; $("lkY").href = c.dataset.u;
+      ov.classList.add("on"); document.documentElement.style.overflow = "hidden";
+    });
+    $("lkX").onclick = close;
+    ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
+    addEventListener("keydown", (e) => { if (e.key === "Escape" && ov.classList.contains("on")) close(); });
+  });
+  </script>
 
 </body>
 </html>

@@ -256,8 +256,9 @@
       const f = e.target.files[0]; if (!f) return;
       $("cMsg").textContent = "Yuklanmoqda…";
       try {
-        const text = await f.text(); JSON.parse(text);
-        const r = await api("/admin/content", { method: "POST", body: text });
+        let obj = JSON.parse(await f.text());
+        if (window.EYUF_KEEP_LINKS) obj = await EYUF_KEEP_LINKS(obj); // foydali manbalar saqlanib qoladi
+        const r = await api("/admin/content", { method: "POST", body: JSON.stringify(obj) });
         $("cMsg").innerHTML = `✓ Yuklandi: ${r.questions.toLocaleString("en-US")} ta savol, ${r.sections} ta bo'lim.`;
         toast("Savollar bazasi yangilandi"); loadContent();
       } catch (err) { $("cMsg").innerHTML = `<span style="color:var(--red)">${esc(err.message.includes("JSON") ? "Fayl JSON emas." : err.message)}</span>`; }
@@ -618,5 +619,145 @@
   })();
   </script>
   <!-- === /KABINET TEKSHIRUVI === -->
+  <!-- === FOYDALI MANBALAR (admin): YouTube va boshqa havolalar === -->
+  <style>
+    .lka { display:grid; grid-template-columns:300px 1fr; gap:12px; align-items:start; }
+    .lka-side { background:#fff; border-radius:22px; padding:10px; max-height:72vh; overflow-y:auto; }
+    .lka-side h4 { font-size:12px; color:var(--mut); font-weight:600; text-transform:uppercase; letter-spacing:.04em; padding:12px 10px 6px; }
+    .lka-side button { display:flex; width:100%; align-items:center; gap:8px; border:none; background:none; text-align:left; padding:9px 10px; border-radius:12px; font-size:14px; font-weight:500; color:#222; }
+    .lka-side button:hover { background:#f4f4f4; } .lka-side button.on { background:#eef0ff; color:var(--blue); font-weight:600; }
+    .lka-side button span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .lka-side button small { background:var(--blue); color:#fff; border-radius:999px; font-size:11.5px; font-weight:700; padding:1px 7px; }
+    .lka-main { background:#fff; border-radius:22px; padding:22px; }
+    .lka-main h3 { font-size:19px; letter-spacing:-.02em; margin-bottom:4px; }
+    .lka-form { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0 8px; }
+    .lka-form .full { grid-column:1/-1; } .lka-form textarea { min-height:60px; }
+    .lka-list { display:flex; flex-direction:column; gap:8px; margin-top:18px; }
+    .lka-it { display:grid; grid-template-columns:96px 1fr auto; gap:12px; align-items:center; border:1px solid var(--line); border-radius:16px; padding:10px; }
+    .lka-it .th { width:96px; aspect-ratio:16/9; border-radius:10px; background:#eef0ff center/cover no-repeat; display:grid; place-items:center; font-size:22px; }
+    .lka-it b { display:block; font-size:15px; overflow-wrap:anywhere; } .lka-it a { font-size:12.5px; color:var(--blue); overflow-wrap:anywhere; } .lka-it p { font-size:13px; color:var(--mut); margin-top:2px; }
+    .lka-it .bt { display:flex; gap:4px; } .lka-it .bt button { width:36px; height:36px; border-radius:10px; border:1px solid var(--line); background:#fff; font-size:15px; }
+    .lka-it .bt button:hover { background:#f4f4f4; } .lka-it .bt button:disabled { opacity:.35; }
+    .lka-empty { color:var(--mut); text-align:center; padding:30px 10px; border:1px dashed #ddd; border-radius:16px; }
+    @media (max-width:820px) { .lka { grid-template-columns:1fr; } .lka-side { max-height:240px; } .lka-form { grid-template-columns:1fr; } .lka-it { grid-template-columns:72px 1fr; } .lka-it .th { width:72px; } .lka-it .bt { grid-column:1/-1; justify-content:flex-end; } }
+  </style>
+  <section id="tLinks" class="hidden">
+    <div class="lka">
+      <div class="lka-side" id="lkaSide"><p class="hint" style="padding:12px">Yuklanmoqda…</p></div>
+      <div class="lka-main" id="lkaMain"></div>
+    </div>
+  </section>
+  <script>
+  (function () {
+    const API = "https://eyuf-api.yudlashevakamila.workers.dev";
+    const $ = (id) => document.getElementById(id);
+    const E = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const tok = () => sessionStorage.getItem("eyuf_admin") || "";
+    async function api(path, opts = {}) {
+      let r;
+      try { r = await fetch(API + path, { method: opts.method || "GET", headers: { Authorization: "Bearer " + tok(), ...(opts.body ? { "Content-Type": "application/json" } : {}) }, body: opts.body }); }
+      catch (e) { throw new Error("Serverga ulanib bo'lmadi."); }
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || "Xatolik");
+      return d;
+    }
+    const say = (t) => { const el = $("toast"); if (!el) return; el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 2400); };
+    const GEN = "_manbalar";
+    let C = null, cur = "gen", busy = false, edit = -1;
+
+    // ---------- tab ----------
+    $("tUsers").parentNode.appendChild($("tLinks"));
+    const tabs = document.querySelector(".tabs"), btn = document.createElement("button");
+    btn.dataset.t = "links"; btn.textContent = "Foydali manbalar"; tabs.appendChild(btn);
+    tabs.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+      const on = b === btn; $("tLinks").classList.toggle("hidden", !on);
+      if (on) { tabs.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === btn)); ["tUsers", "tEvents", "tContent", "tKab"].forEach((id) => $(id) && $(id).classList.add("hidden")); load(); }
+    }));
+
+    // ---------- yordamchilar ----------
+    function ytId(u) {
+      try {
+        const x = new URL(u), h = x.hostname.replace(/^(www|m|music)\./, "");
+        if (h === "youtu.be") return x.pathname.slice(1, 12) || null;
+        if (h === "youtube.com") { if (x.searchParams.get("v")) return x.searchParams.get("v").slice(0, 11); const m = x.pathname.match(/^\/(shorts|embed|live|v)\/([\w-]{11})/); if (m) return m[2]; }
+      } catch (e) {}
+      return null;
+    }
+    const sec = (key) => key === "gen" ? (C.mut[GEN] = C.mut[GEN] || { name: "Umumiy foydali manbalar", icon: "🔗", questions: [], links: [] }) : C[key.split(":")[0]][key.split(":")[1]];
+    const links = (key) => { const s = sec(key); return (s.links = s.links || []); };
+    const count = (s) => (s && s.links ? s.links.length : 0);
+
+    async function load() {
+      try { C = await api("/content?admin"); render(); }
+      catch (e) { $("lkaSide").innerHTML = `<p class="hint" style="padding:12px;color:var(--red)">${E(e.message)}</p>`; $("lkaMain").innerHTML = ""; }
+    }
+    async function save(msg) {
+      if (busy) return; busy = true; render();
+      try { const r = await api("/admin/content", { method: "POST", body: JSON.stringify({ mut: C.mut, man: C.man }) }); C.version = r.version; say(msg || "Saqlandi"); }
+      catch (e) { say("Xato: " + e.message); await load(); }
+      busy = false; render();
+    }
+
+    function render() {
+      if (!C) return;
+      const item = (key, ico, name, n) => `<button data-k="${E(key)}" class="${key === cur ? "on" : ""}">${E(ico || "•")} <span>${E(name)}</span>${n ? `<small>${n}</small>` : ""}</button>`;
+      const g = C.mut[GEN];
+      let h = item("gen", "🏠", "Bosh sahifa (umumiy)", count(g));
+      h += `<h4>Mutaxassislik sohalari</h4>` + Object.keys(C.mut).filter((k) => k !== GEN).map((k) => item("mut:" + k, C.mut[k].icon, C.mut[k].name, count(C.mut[k]))).join("");
+      h += `<h4>Ma'naviyat / hududlar</h4>` + Object.keys(C.man).map((k) => item("man:" + k, C.man[k].icon, C.man[k].name, count(C.man[k]))).join("");
+      $("lkaSide").innerHTML = h;
+      $("lkaSide").querySelectorAll("button").forEach((b) => b.onclick = () => { cur = b.dataset.k; edit = -1; render(); });
+
+      const ls = g || cur !== "gen" ? links(cur) : [], s = cur === "gen" ? null : sec(cur), e = edit >= 0 ? ls[edit] : null;
+      const title = cur === "gen" ? "Bosh sahifa: umumiy manbalar" : `${s.icon || ""} ${s.name}`;
+      const where = cur === "gen" ? "Saytning bosh sahifasida \"Foydali manbalar\" bo'limida va akkaunt menyusida ko'rinadi." : "Shu soha sahifasida, savollar ustida ko'rinadi.";
+      $("lkaMain").innerHTML = `<h3>${E(title)}</h3><p class="hint">${where} YouTube havolasi qo'yilsa, sayt ichida video sifatida ochiladi.</p>
+        <form class="lka-form" id="lkaF">
+          <label class="f full"><span>Havola (URL)</span><input class="in" id="lkaU" placeholder="https://www.youtube.com/watch?v=…  yoki  https://eyuf.uz/…" value="${E(e ? e.u : "")}" autocapitalize="none" spellcheck="false"></label>
+          <label class="f"><span>Sarlavha</span><input class="in" id="lkaT" placeholder="Masalan: Suhbatdan o'tish bo'yicha maslahatlar" value="${E(e ? e.t : "")}"></label>
+          <label class="f"><span>Qisqa izoh (ixtiyoriy)</span><input class="in" id="lkaD" placeholder="Nima uchun foydali" value="${E(e ? e.d || "" : "")}"></label>
+          <div class="full" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" ${busy ? "disabled" : ""}>${busy ? "Saqlanmoqda…" : e ? "O'zgarishni saqlash" : "+ Qo'shish"}</button>${e ? `<button class="btn" type="button" id="lkaC">Bekor qilish</button>` : ""}</div>
+          <p class="hint full" id="lkaErr" style="color:var(--red)"></p>
+        </form>
+        <div class="lka-list">${ls.length ? ls.map((l, i) => {
+          const id = ytId(l.u);
+          return `<div class="lka-it"><div class="th" style="${id ? `background-image:url('https://i.ytimg.com/vi/${E(id)}/mqdefault.jpg')` : ""}">${id ? "" : "🔗"}</div>
+            <div style="min-width:0"><b>${E(l.t)}</b><a href="${E(l.u)}" target="_blank" rel="noopener">${E(l.u)}</a>${l.d ? `<p>${E(l.d)}</p>` : ""}</div>
+            <div class="bt"><button data-a="up" data-i="${i}" title="Yuqoriga" ${i === 0 || busy ? "disabled" : ""}>↑</button><button data-a="down" data-i="${i}" title="Pastga" ${i === ls.length - 1 || busy ? "disabled" : ""}>↓</button><button data-a="ed" data-i="${i}" title="Tahrirlash" ${busy ? "disabled" : ""}>✎</button><button data-a="del" data-i="${i}" title="O'chirish" ${busy ? "disabled" : ""}>🗑</button></div></div>`;
+        }).join("") : `<div class="lka-empty">Hali havola yo'q. Yuqoridagi formaga havolani qo'ying.</div>`}</div>`;
+
+      $("lkaF").onsubmit = async (ev) => {
+        ev.preventDefault(); if (busy) return;
+        let u = $("lkaU").value.trim(), t = $("lkaT").value.trim(), d = $("lkaD").value.trim();
+        if (u && !/^https?:\/\//i.test(u)) u = "https://" + u;
+        try { new URL(u); } catch (x) { $("lkaErr").textContent = "Havola noto'g'ri. To'liq manzilni qo'ying (https://…)."; return; }
+        if (!t && ytId(u)) { // YouTube sarlavhasini avtomatik olishga urinish
+          try { const r = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent(u)); if (r.ok) t = (await r.json()).title || ""; } catch (x) {}
+        }
+        if (!t) { $("lkaErr").textContent = "Sarlavhani yozing."; $("lkaT").focus(); return; }
+        const l = { t: t.slice(0, 200), u: u.slice(0, 1000) }; if (d) l.d = d.slice(0, 400);
+        const ls = links(cur); if (edit >= 0) ls[edit] = l; else ls.push(l);
+        const was = edit; edit = -1; save(was >= 0 ? "O'zgarish saqlandi" : "Havola qo'shildi");
+      };
+      if ($("lkaC")) $("lkaC").onclick = () => { edit = -1; render(); };
+      $("lkaMain").querySelectorAll(".bt button").forEach((b) => b.onclick = () => {
+        const i = +b.dataset.i, ls = links(cur);
+        if (b.dataset.a === "ed") { edit = i; render(); $("lkaU").focus(); return; }
+        if (b.dataset.a === "del") { if (!confirm(`"${ls[i].t}" o'chirilsinmi?`)) return; ls.splice(i, 1); edit = -1; save("O'chirildi"); return; }
+        const j = b.dataset.a === "up" ? i - 1 : i + 1; [ls[i], ls[j]] = [ls[j], ls[i]]; save("Tartib saqlandi");
+      });
+    }
+
+    // ---------- yangi content.json yuklanganda havolalar yo'qolmasin ----------
+    window.EYUF_KEEP_LINKS = async function (obj) {
+      let old; try { old = await api("/content?admin"); } catch (e) { return obj; }
+      const mut = obj.mut || obj.dbMut, man = obj.man || obj.dbMan; if (!mut || !man) return obj;
+      if (old.mut[GEN] && !mut[GEN]) mut[GEN] = old.mut[GEN];
+      for (const [p, db] of [["mut", mut], ["man", man]]) for (const k in old[p]) if (old[p][k].links && old[p][k].links.length && db[k] && !db[k].links) db[k].links = old[p][k].links;
+      return obj;
+    };
+  })();
+  </script>
+
 </body>
 </html>
