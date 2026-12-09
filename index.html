@@ -3892,7 +3892,8 @@
       for (const s of SECS) if (s.p === "man" && (s.k === "eyuf_maxsus" || !v.man || s.k === v.man)) out.add(s);
       return out;
     }
-    const sig = () => { const v = selOf(); return v ? v.mut + "|" + (v.man || "") : ""; };
+    const PACES = [10, 20, 30, 50], paceOf = () => { const v = selOf(); return v && PACES.includes(+v.pace) ? +v.pace : 20; };
+    const sig = () => { const v = selOf(); return v ? v.mut + "|" + (v.man || "") + "|" + paceOf() : ""; };
     function selLabel() {
       const v = selOf(); if (!v) return "";
       return DB.mut[v.mut].icon + " " + DB.mut[v.mut].name + " · " + (v.man && DB.man[v.man] ? DB.man[v.man].name : "barcha hududlar");
@@ -4008,18 +4009,18 @@
     function rng(seed) { let h = 1779033703 ^ seed.length; for (let i = 0; i < seed.length; i++) { h = Math.imul(h ^ seed.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
       return () => { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; }; }
     function buildDaily(today) {
-      const fc = G("fc"), mc = G("mc"), now = Date.now(), rnd = rng(today + ":" + EYUF.user.id);
+      const N = paceOf(), fc = G("fc"), mc = G("mc"), now = Date.now(), rnd = rng(today + ":" + EYUF.user.id);
       const sc = scope(), inAct = (x) => sc.has(x.sec);
       const mcs = MC.filter(inAct);
       const mtier = (x) => { const r = mc[x.id]; return !r ? 1 : r.l ? 2 : 0; }; // avval xatolar, keyin yangilari
-      const mPick = shuffle(mcs, rnd).sort((a, b) => mtier(a) - mtier(b)).slice(0, 4);
+      const mPick = shuffle(mcs, rnd).sort((a, b) => mtier(a) - mtier(b)).slice(0, Math.round(N / 3));
       const fcs = ITEMS.filter((x) => inAct(x) && (ansOf(x.it) || x.it.hint)), hasA = (x) => ansOf(x.it) ? 0 : 1;
       const ftier = (x) => { const r = fc[x.id]; return (!r ? 1 : r.d <= now ? 0 : 2) * 2 + hasA(x); }; // avval takrorlash vaqti kelganlari, keyin yangilari
       const seen = new Set(), fPick = [];
-      for (const x of shuffle(fcs, rnd).sort((a, b) => ftier(a) - ftier(b))) { if (seen.has(x.id)) continue; seen.add(x.id); fPick.push(x); if (fPick.length >= DAILY_N - mPick.length) break; }
+      for (const x of shuffle(fcs, rnd).sort((a, b) => ftier(a) - ftier(b))) { if (seen.has(x.id)) continue; seen.add(x.id); fPick.push(x); if (fPick.length >= N - mPick.length) break; }
       const q = []; let a = 0, b = 0; // aralashtirib: 2 flashcard, 1 test
       while (a < mPick.length || b < fPick.length) { for (let j = 0; j < 2 && b < fPick.length; j++) q.push("f:" + fPick[b++].id); if (a < mPick.length) q.push("m:" + mPick[a++].id); }
-      return q.slice(0, DAILY_N);
+      return q.slice(0, N);
     }
     function openDaily() {
       if (!selOf()) return openPick(openDaily);
@@ -4046,16 +4047,16 @@
             putEx("kunlik", "", R.q.length, R.ok);
             const s = dailyInfo().streak;
             endScreen(R.ok >= R.q.length * .7 ? "Bugungi vazifa bajarildi! 🎉" : "Vazifa bajarildi, davom etamiz 💪",
-              `${R.q.length} ta savoldan ${R.ok} tasi to'g'ri. Vazifani tugatganingiz uchun +${BONUS} XP bonus. Ketma-ket ${s} kun 🔥 Ertaga yangi 10 ta savol tayyor bo'ladi.`,
+              `${R.q.length} ta savoldan ${R.ok} tasi to'g'ri. Vazifani tugatganingiz uchun +${BONUS} XP bonus. Ketma-ket ${s} kun 🔥 Ertaga yangi ${paceOf()} ta savol tayyor bo'ladi.`,
               R.wrong.length ? `<a class="fc-btn" href="#xatolar">Xatolar daftari</a>` : "");
           } };
         step();
       };
       if (d.i > 0) return start(); // boshlangan vazifani davom ettirish
-      sub("Har kuni 10 ta savol");
+      sub(`Har kuni ${paceOf()} ta savol`);
       const nMc = q.filter((e) => e.t === "mc").length;
-      pane.innerHTML = `<div class="fc-start fc-in"><h2>Bugungi 10 ta savol</h2>
-        <p><b style="color:#fff">${esc(selLabel())}</b> va EYUF rasmiy dasturidan ${q.length - nMc} ta flashcard va ${nMc} ta variantli savol. Avval takrorlash vaqti kelgan va xato qilingan savollar beriladi. Har kuni bajarsangiz, ketma-ket kunlar (streak) o'sib boradi.</p>
+      pane.innerHTML = `<div class="fc-start fc-in"><h2>Bugungi ${q.length} ta savol</h2>
+        <p><b style="color:#fff">${esc(selLabel())}</b> va EYUF rasmiy dasturidan ${q.length - nMc} ta flashcard va ${nMc} ta variantli savol. Avval takrorlash vaqti kelgan va xato qilingan savollar beriladi. Kunlik sonni <a href="#reja" style="color:#9aa1ff">rejada</a> o'zgartirish mumkin. Har kuni bajarsangiz, ketma-ket kunlar (streak) o'sib boradi.</p>
         <div class="fc-nums"><div class="amber"><b>${info.xp}</b>jami XP</div><div class="red"><b>${info.streak}</b>kun ketma-ket 🔥</div><div class="blue"><b>${info.week}</b>shu hafta XP</div><div class="green"><b>+${BONUS}</b>tugatish bonusi</div></div>
         <ul class="mz-rules"><li>To'g'ri javob yoki "Bildim": +10 XP</li><li>"Qiyin": +6 XP, xato yoki "Bilmadim": +2 XP (urinish ham hisob)</li><li>Xato qilingan savollar xatolar daftariga tushadi</li></ul>
         <div class="fc-acts"><button class="fc-btn" id="mzGo">Boshlash →</button></div></div>`;
@@ -4066,7 +4067,7 @@
     function openPick(then) {
       R = null; openO("🎓 Soha va hudud"); bar(0); sub(selOf() ? "Tanlovni o'zgartirish" : "Bir marta tanlanadi");
       const v = selOf() || {};
-      let cur = v.mut || "", man = v.man || "", date = v.date || "";
+      let cur = v.mut || "", man = v.man || "", date = v.date || "", pace = paceOf();
       if (!cur) { // standart: eng ko'p mashq qilingan soha
         const fc = G("fc"), cnt = new Map();
         for (const x of ITEMS) if (x.sec.p === "mut" && (learned[x.id] || fc[x.id])) cnt.set(x.sec.k, (cnt.get(x.sec.k) || 0) + 1);
@@ -4078,13 +4079,15 @@
           <p>Kunlik vazifa, imtihon rejimi va xatolar daftari faqat shu soha, hududingiz va EYUF rasmiy dasturi savollaridan tuziladi. Boshqa sohalarni o'qish odatdagidek ochiq qoladi.</p>
           <div class="fc-opt"><span>Mutaxassislik sohasi</span><div class="mz-pk">${muts.map((k) => `<button type="button" data-k="${k}" class="${k === cur ? "on" : ""}"><span>${esc(DB.mut[k].icon)}</span><span>${esc(DB.mut[k].name)}</span></button>`).join("")}</div></div>
           <div class="fc-opt"><span>Suhbat (imtihon) sanasi <small style="font-weight:500;color:#666">· ixtiyoriy, reja shu sanaga qarab tuziladi</small></span><input class="mz-sel" type="date" id="mzDate" min="${dayKey(Date.now())}" style="color-scheme:dark"></div>
+          <div class="fc-opt"><span>Kuniga nechta savol? <small style="font-weight:500;color:#666">· keyin o'zgartirish mumkin</small></span><div class="fc-seg" id="mzPace">${PACES.map((n) => `<button type="button" data-n="${n}" class="${n === pace ? "on" : ""}">${n} ta</button>`).join("")}</div></div>
           <div class="fc-opt"><span>Ma'naviyat: hududingiz</span><select class="mz-sel" id="mzMan"><option value="">Barcha hududlar</option>${mans.map((k) => `<option value="${k}">${esc(DB.man[k].icon + " " + DB.man[k].name)}</option>`).join("")}</select></div>
           <div class="fc-acts"><button class="fc-btn" id="mzSave" ${cur ? "" : "disabled"}>${cur ? "Saqlash: " + esc(DB.mut[cur].name) + " →" : "Sohani tanlang"}</button></div></div>`;
         $("mzMan").value = man; $("mzMan").onchange = (e) => { man = e.target.value; };
+        pane.querySelectorAll("#mzPace button").forEach((b) => b.onclick = () => { pace = +b.dataset.n; pane.querySelectorAll("#mzPace button").forEach((x) => x.classList.toggle("on", x === b)); });
         $("mzDate").value = date; $("mzDate").onchange = (e) => { date = e.target.value; };
         pane.querySelectorAll(".mz-pk button").forEach((b) => b.onclick = () => { cur = b.dataset.k; const y = b.parentElement.scrollTop; draw(); pane.querySelector(".mz-pk").scrollTop = y; });
         $("mzSave").onclick = () => {
-          EYUF_SYNC.put("me", "sel", { mut: cur, man, date });
+          EYUF_SYNC.put("me", "sel", { mut: cur, man, date, pace });
           paintHome();
           if (then) then(); else { history.replaceState(null, "", "#reja"); openPlan(); }
         };
@@ -4108,14 +4111,14 @@
       for (const s of SECS) if (s.p === "man" && (s.k === v.man || (!v.man && s.k !== "eyuf_maxsus"))) addSec(s, false);
       addSec(secByKey.get("man:eyuf_maxsus"), false);
       const left = blocks.reduce((a, b) => a + b.n - b.l, 0), total = blocks.reduce((a, b) => a + b.n, 0);
-      const studyDays = Math.max(1, days - Math.min(7, Math.floor(days / 5))); // oxirgi kunlar: takrorlash va imtihon
-      const perDay = Math.ceil(left / studyDays);
+      const pace = paceOf(), minDays = Math.max(1, days - Math.min(7, Math.floor(days / 5))); // oxirgi kunlar: takrorlash va imtihon
+      const need = Math.ceil(left / minDays), perDay = Math.max(pace, need), studyDays = Math.min(days, Math.max(1, Math.ceil(left / perDay)));
       // haftalarga bo'lish: har hafta ~ perDay*7 savol
       const weeks = [], wN = Math.max(1, Math.ceil(studyDays / 7)), cap = Math.ceil(left / wN);
       let w = { items: [], n: 0 };
       for (const b of blocks) { const rest = b.n - b.l; if (!rest) continue; if (w.n && w.n + rest > cap * 1.25 && weeks.length < wN - 1) { weeks.push(w); w = { items: [], n: 0 }; } w.items.push(b); w.n += rest; }
       if (w.items.length) weeks.push(w);
-      return { v, days, hasDate: !!end, perDay, left, total, weeks, revDays: days - studyDays };
+      return { v, days, hasDate: !!end, perDay, pace, need, studyDays, left, total, weeks, revDays: days - studyDays };
     }
     function openPlan() {
       if (!selOf()) return openPick(openPlan);
@@ -4126,11 +4129,13 @@
       const wk = (w, i) => `<div class="mz-it" style="${i === 0 ? "border:1px solid #3b43a8" : ""}"><b style="color:${i === 0 ? "#9aa1ff" : "#fff"};margin:0 0 6px">${i === 0 ? "Shu hafta" : i + 1 + "-hafta"} · ${w.n} ta savol</b>
         ${w.items.map((b) => `<div style="display:flex;gap:10px;justify-content:space-between;padding:3px 0"><a href="${link(b.sec)}" style="color:#ddd;text-decoration:none">${esc(b.sec.s.icon)} ${esc(b.name)}</a><span style="color:#888;white-space:nowrap">${b.l}/${b.n}</span></div>`).join("")}</div>`;
       pane.innerHTML = `<div class="fc-start fc-in"><h2>${P.left ? `Kuniga ${P.perDay} ta savol` : "Hammasi o'rganilgan 🎉"}</h2>
-        <p>${P.hasDate ? `Suhbatgacha ${P.days} kun qoldi.` : `Suhbat sanasi kiritilmagan, reja 8 haftaga tuzildi. <a href="#soham" style="color:#9aa1ff">Sanani kiritish</a>.`} ${esc(ms.name)}, ${P.v.man ? esc(DB.man[P.v.man].name) : "barcha hududlar"} va EYUF dasturi bo'yicha ${P.left} ta savol hali o'rganilmagan. Avval eng kam o'rganilgan toifalar beriladi.${P.revDays ? ` Oxirgi ${P.revDays} kun faqat takrorlash va imtihon rejimiga qoldirildi.` : ""}</p>
+        <p>${P.hasDate ? `Suhbatgacha ${P.days} kun qoldi.` : `Suhbat sanasi kiritilmagan, reja 8 haftaga tuzildi. <a href="#soham" style="color:#9aa1ff">Sanani kiritish</a>.`} ${esc(ms.name)}, ${P.v.man ? esc(DB.man[P.v.man].name) : "barcha hududlar"} va EYUF dasturi bo'yicha ${P.left} ta savol hali o'rganilmagan. Kuniga ${P.perDay} tadan o'qisangiz, yangi savollar ${P.studyDays} kunda tugaydi.${P.need > P.pace ? ` Siz ${P.pace} tani tanlagansiz, lekin sanagacha ulgurish uchun kamida ${P.need} ta kerak.` : ""}${P.revDays ? ` Qolgan ${P.revDays} kun takrorlash va imtihon rejimiga qoladi.` : ""}</p>
+        <div class="fc-opt" style="margin:0 0 14px"><span>Kuniga nechta yangi savol?</span><div class="fc-seg" id="mzPace">${PACES.map((n) => `<button type="button" data-n="${n}" class="${n === P.pace ? "on" : ""}">${n} ta</button>`).join("")}</div></div>
         <div class="fc-nums"><div class="blue"><b>${P.perDay}</b>savol kuniga</div><div class="amber"><b>${P.days}</b>kun qoldi</div><div class="red"><b>${P.left}</b>o'rganilmagan</div><div class="green"><b>${P.total - P.left}</b>o'rganilgan</div></div>
-        <ul class="mz-rules"><li>Har kuni: rejadagi yangi savollar + kunlik vazifa (10 ta)</li><li>Har hafta oxirida: imtihon rejimida bitta test</li><li>Xatolar daftarini hafta davomida bo'shatib boring</li></ul>
+        <ul class="mz-rules"><li>Har kuni: kunlik vazifa (${P.pace} ta) + rejadagi yangi savollar</li><li>Har hafta oxirida: imtihon rejimida bitta test</li><li>Xatolar daftarini hafta davomida bo'shatib boring</li></ul>
         <div class="mz-book" style="gap:8px">${P.weeks.map(wk).join("")}${P.revDays ? `<div class="mz-it"><b style="margin:0 0 4px">Oxirgi ${P.revDays} kun · takrorlash</b>Flashcard takrorlash, xatolar daftari va har kuni bitta imtihon rejimi testi.</div>` : ""}</div>
         <div class="fc-acts"><a class="fc-btn" href="#kunlik">Bugungi vazifa →</a><a class="fc-btn ghost" href="${link(secByKey.get("mut:" + P.v.mut))}">Soham savollari</a><a class="fc-btn ghost" href="#soham">Sana va sohani o'zgartirish</a></div></div>`;
+      pane.querySelectorAll("#mzPace button").forEach((b) => b.onclick = () => { EYUF_SYNC.put("me", "sel", { ...selOf(), pace: +b.dataset.n }); paintHome(); openPlan(); });
     }
 
     // ---------- 2) IMTIHON REJIMI ----------
@@ -4319,7 +4324,7 @@
       mm.innerHTML = `<div class="mm-in"><h2>Mashq markazi. <span>Har kuni ozgina, lekin muntazam.</span></h2>
         ${personal()}
         <div class="mm-grid">
-          <a class="mm-c blue" href="#kunlik"><span class="ic">🎯</span><h3>Kunlik vazifa</h3><p>Har kuni sohangiz va hududingizdan 10 ta savol. XP to'plang va ketma-ket kunlarni uzmang.</p><span class="st">${dSt}</span><span class="go">${t && t.done ? "Natijani ko'rish" : "Boshlash"} →</span></a>
+          <a class="mm-c blue" href="#kunlik"><span class="ic">🎯</span><h3>Kunlik vazifa</h3><p>Har kuni sohangiz va hududingizdan ${paceOf()} ta savol. XP to'plang va ketma-ket kunlarni uzmang.</p><span class="st">${dSt}</span><span class="go">${t && t.done ? "Natijani ko'rish" : "Boshlash"} →</span></a>
           <a class="mm-c" href="#imtihon"><span class="ic">⏱</span><h3>Imtihon rejimi</h3><p>Vaqt cheklovi, savolni belgilash, ortga qaytish va oxirida ball bilan tahlil. Xuddi haqiqiy testdagidek.</p><span class="st">${MC.length} ta test savoli</span><span class="go">Testni boshlash →</span></a>
           <a class="mm-c dark" href="#xatolar"><span class="ic">📕</span><h3>Xatolar daftari</h3><p>Noto'g'ri javoblaringiz avtomatik shu yerga tushadi. Qayta ishlang, to'g'ri topilgani daftardan chiqadi.</p><span class="st">${m.n ? m.n + " ta savol kutyapti" : "Hozircha xato yo'q"}</span><span class="go">Ochish →</span></a>
         </div></div>`;
@@ -4346,7 +4351,7 @@
       // maslahatlar: eng foydali keyingi qadamlar
       const tips = [], d = dailyInfo(), m = mistakes(), P = planOf();
       if (P.left) tips.push(["🗺", `<b>Reja:</b> ${P.hasDate ? `suhbatgacha ${P.days} kun, ` : ""}kuniga ${P.perDay} ta yangi savol. Shu hafta: ${esc(P.weeks[0] ? P.weeks[0].items.slice(0, 2).map((b) => b.name).join(", ") : "")}.`, "#reja", "Reja"]);
-      if (!(d.today && d.today.done)) tips.push(["🎯", `Bugungi <b>kunlik vazifa</b> tayyor: ${esc(ms.name)} bo'yicha 10 ta savol.${d.streak ? ` Ketma-ket ${d.streak} kunni uzmang.` : ""}`, "#kunlik", "Boshlash"]);
+      if (!(d.today && d.today.done)) tips.push(["🎯", `Bugungi <b>kunlik vazifa</b> tayyor: ${esc(ms.name)} bo'yicha ${paceOf()} ta savol.${d.streak ? ` Ketma-ket ${d.streak} kunni uzmang.` : ""}`, "#kunlik", "Boshlash"]);
       if (pm.due) tips.push(["🃏", `<b>${pm.due} ta flashcard</b> takrorlash vaqti keldi. Hozir takrorlasangiz, xotirada mustahkam qoladi.`, link(secByKey.get("mut:" + v.mut)), "Takrorlash"]);
       if (m.n) tips.push(["📕", `Xatolar daftarida <b>${m.n} ta savol</b> bor. Ularni tuzatish eng tez natija beradi.`, "#xatolar", "Tuzatish"]);
       const mcN = MC.filter((x) => x.sec.p === "mut" && x.sec.k === v.mut).length, mcD = MC.filter((x) => x.sec.p === "mut" && x.sec.k === v.mut && mc[x.id]).length;
