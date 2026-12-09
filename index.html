@@ -2198,6 +2198,18 @@
     .fc-res { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
     /* variantli test */
     .fcb-btns { display:flex; flex-direction:column; gap:10px; }
+    /* flashcard va test: ikki teng blok */
+    .fcw { margin-top:34px; display:grid; grid-template-columns:1fr 1fr; gap:16px; animation:sxUp .7s cubic-bezier(.2,.8,.2,1) .2s both; }
+    .fcw .fcb { margin-top:0; animation:none; grid-template-columns:1fr; align-content:space-between; gap:22px; padding:26px 28px; }
+    .fcw .fcb-go { justify-self:start; }
+    .fcw.one { grid-template-columns:1fr; }
+    .fcw.one .fcb { grid-template-columns:minmax(0,1fr) auto; align-items:center; padding:22px 24px 22px 28px; }
+    .fcb.mq { background:#0d0d0d; }
+    .fcb.mq::before { background-image:radial-gradient(rgba(125,134,255,.35) 1.2px, transparent 1.6px); }
+    .fcb.mq .fcb-ic { background:var(--blue,#1020ff); }
+    .fcb.mq .fcb-go { background:var(--blue,#1020ff); color:#fff; } .fcb.mq .fcb-go:hover { background:var(--blue2,#3341ff); }
+    .fcb.mq .fcb-st b.red { color:#fb7185; } .fcb.mq .fcb-st b.green { color:#4ade80; }
+    @media (max-width:900px) { .fcw { grid-template-columns:1fr; } }
     .fcb-go.alt { background:rgba(255,255,255,.14); color:#fff; box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45); }
     .fcb-go.alt:hover { background:rgba(255,255,255,.24); }
     .mq-q { background:#fff; color:#0d0d0d; border-radius:30px; padding:26px 30px; }
@@ -2224,7 +2236,7 @@
     .mq-wrong div { background:#171717; border-radius:14px; padding:12px 14px; font-size:14.5px; line-height:1.45; color:#ddd; } .mq-wrong b { color:#4ade80; font-weight:600; }
     @media (max-width:640px) { .mq-opts { grid-template-columns:1fr; } .mq-q { padding:20px; border-radius:24px; } .mq-o { min-height:54px; } }
     @media (max-width:640px) {
-      .fcb { grid-template-columns:1fr; padding:20px; } .fcb-go { justify-content:center; }
+      .fcb, .fcw.one .fcb, .fcw .fcb { grid-template-columns:1fr; padding:20px; } .fcb-go { justify-content:center; } .fcw .fcb-go { justify-self:stretch; }
       .fc-nums { grid-template-columns:1fr 1fr; } .fc-face { padding:22px 20px; border-radius:24px; } .fc-card { height:min(58vh,480px); }
       .fc-keys { display:none; } .fc-rate button { height:58px; }
     }
@@ -2264,16 +2276,21 @@
 
     // ---------- soha sahifasidagi blok ----------
     const box = document.createElement("div");
-    box.className = "fcb"; box.id = "fcBox";
+    box.className = "fcw"; box.id = "fcBox";
     $("sxCats").before(box);
     function paintBox() {
       const r = route(); if (!r) return;
       const qs = DB[r.p][r.k].questions, c = counts(qs), mcN = mcItems(qs).length;
-      box.innerHTML = `<div><h3><span class="fcb-ic">🃏</span>Flashcard bilan mashq</h3>
+      const mi = mcItems(qs), mr = mi.map(mrec), mW = mr.filter((x) => x && !x.l).length, mOk = mr.filter((x) => x && x.l).length;
+      box.classList.toggle("one", !mcN);
+      box.innerHTML = `<div class="fcb"><div><h3><span class="fcb-ic">🃏</span>Flashcard bilan mashq</h3>
         <p>Savolni ko'ring, javobni eslang, kartani ochib o'zingizni baholang. Unutayotganingizni tizim o'z vaqtida qaytaradi.</p>
         <div class="fcb-st"><div><b>${c.due}</b>takrorlash vaqti</div><div><b>${c.new}</b>yangi karta</div><div><b>${c.learn}</b>o'rganilmoqda</div><div><b>${c.master}</b>o'zlashtirilgan</div></div></div>
-        <div class="fcb-btns"><button class="fcb-go" type="button" data-go="fc">${c.due ? "Takrorlashni boshlash" : "Boshlash"} <span aria-hidden="true">→</span></button>
-        ${mcN ? `<button class="fcb-go alt" type="button" data-go="mq">📝 Test: ${mcN} ta savol</button>` : ""}</div>`;
+        <button class="fcb-go" type="button" data-go="fc">${c.due ? "Takrorlashni boshlash" : "Boshlash"} <span aria-hidden="true">→</span></button></div>
+        ${mcN ? `<div class="fcb mq"><div><h3><span class="fcb-ic">📝</span>Variantli test</h3>
+          <p>Sana, raqam va faktlarga oid savollar: 4 ta variantdan to'g'risini tanlang. Xato qilinganlari keyingi testda oldinroq chiqadi.</p>
+          <div class="fcb-st"><div><b>${mcN}</b>jami savol</div><div><b>${mcN - mOk - mW}</b>yangi</div><div><b class="red">${mW}</b>xato qilingan</div><div><b class="green">${mOk}</b>to'g'ri topilgan</div></div></div>
+          <button class="fcb-go" type="button" data-go="mq">${mW ? "Xatolar ustida ishlash" : mOk ? "Yana test ishlash" : "Testni boshlash"} <span aria-hidden="true">→</span></button></div>` : ""}`;
       box.querySelector('[data-go="fc"]').onclick = () => open(r);
       if (mcN) box.querySelector('[data-go="mq"]').onclick = () => openTest(r);
       box.style.animation = "none"; void box.offsetWidth; box.style.animation = "";
@@ -2842,7 +2859,7 @@
     const CHECK = [
       ["Hujjatlarni yig'ish", [["passport", "Xorijga chiqish pasporti"], ["lang", "Xalqaro til sertifikati", "lang"], ["diplom", "Attestat / diplom va ilovasi", "edu"], ["tarjima", "Diplom va ilovaning notarial tarjimasi"]]],
       ["Universitet", [["uni_tanlov", "Universitet va dasturni tanlash"], ["uni_ariza", "Universitetga ariza topshirish"], ["offer", "Qabul xati (offer)", "uni"], ["grant", "Grant / scholarship xati (bo'lsa)"]]],
-      ["EYUF arizasi", [["motiv", "Motivatsion xat / esse", "essay"], ["tavsiya1", "Tavsiyanoma (1)"], ["tavsiya2", "Tavsiyanoma (2)"], ["cv", "CV (rezyume)"], ["test", "Test sinovidan ozod etuvchi sertifikat (bo'lsa)", "test"], ["tibbiy", "Tibbiy ma'lumotnoma"], ["eyuf_ariza", "EYUF portalida ariza topshirish"]]],
+      ["EYUF arizasi", [["motiv", "Motivatsion xat / esse", "essay"], ["cv", "CV (rezyume)"], ["test", "Test sinovidan ozod etuvchi sertifikat (bo'lsa)", "test"], ["eyuf_ariza", "EYUF portalida ariza topshirish"]]],
       ["Tanlov", [["test_sinov", "Test sinovi (ozod bo'lmasangiz)"], ["suhbat_tayyor", "Suhbatga tayyorgarlik", null, "#sohalar"], ["suhbat", "Suhbat"]]],
     ];
     const SECS = [
