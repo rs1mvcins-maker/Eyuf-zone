@@ -836,7 +836,7 @@
       .mx-wave { width:100%; opacity:.35; }
     }
     @media (max-width: 640px) {
-      .mx-head { top:10px; } .mx-brand span:last-child { display:none; } .mx-brand { padding-right:7px; } .mx-menu span { display:none; } .mx-menu { padding:0 12px; }
+      .mx-head { top:10px; } .mx-brand span:last-child { display:none; } .mx-brand { padding-right:7px; } .mx-menu span { display:none; } .mx-menu { padding:0 12px; min-height:44px; min-width:44px; justify-content:center; }
       .mx-hero { min-height:auto; padding-top:110px; } .mx-hero-in { margin-top:0; }
       .mx-meta { font-size:13.5px; gap:6px 18px; }
       .mx-btn { width:100%; justify-content:space-between; padding-left:24px; min-height:64px; } .mx-arrow { width:52px; height:52px; }
@@ -865,9 +865,11 @@
     .sx-search input { width:100%; border:1px solid #ddd; background:#fff; border-radius:999px; padding:15px 20px 15px 46px; font:inherit; font-size:16px; outline:none; }
     .sx-search input:focus { border-color:var(--blue); box-shadow:0 0 0 4px rgba(16,32,255,.12); }
     .sx-search svg { position:absolute; left:17px; top:50%; transform:translateY(-50%); color:#777; }
-    .sx-seg { display:flex; gap:6px; background:#fff; border:1px solid #ddd; border-radius:999px; padding:5px; }
+    .sx-seg { display:flex; gap:6px; background:#fff; border:1px solid #ddd; border-radius:999px; padding:5px; max-width:100%; overflow-x:auto; scrollbar-width:none; }
     .sx-seg button { border:none; background:none; border-radius:999px; padding:10px 18px; font:inherit; font-size:15px; font-weight:500; cursor:pointer; color:#444; }
     .sx-seg button.on { background:var(--ink); color:#fff; }
+    @media (max-width:420px) { .sx-seg button { padding:10px 12px; font-size:14px; flex:none; } }
+    #baza, #jarayon, #sohalar { scroll-margin-top:84px; }
     .sx-group-title { display:flex; align-items:baseline; gap:14px; margin:46px 0 18px; font-size:clamp(26px,2.4vw,36px); font-weight:600; letter-spacing:-.045em; }
     .sx-group-title small { font-size:15px; color:#888; letter-spacing:0; font-weight:500; }
     .sx-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:16px; }
@@ -1767,7 +1769,7 @@
       }
       function route() {
         const go = () => apply();
-        if (!RM && document.startViewTransition && (ROUTE[decodeURIComponent(location.hash.slice(1))] || document.body.classList.contains("sx-open"))) document.startViewTransition(go);
+        if (!RM && document.startViewTransition && (ROUTE[decodeURIComponent(location.hash.slice(1))] || document.body.classList.contains("sx-open"))) { const vt = document.startViewTransition(go); [vt.ready, vt.finished, vt.updateCallbackDone].forEach(p => p && p.catch(() => {})); }
         else go();
       }
       window.addEventListener("hashchange", route);
@@ -1776,6 +1778,8 @@
       // qidiruv yoki filtrdan keyin ham ro'yxat animatsiyasi
       ["man", "mut"].forEach(p => document.getElementById(p + "Search").addEventListener("input", () => stagger(p)));
       apply();
+      // sahifa #baza, #jarayon kabi havola bilan ochilsa, savollar yuklangach o'sha bo'limga o'tamiz
+      { const h0 = decodeURIComponent(location.hash.slice(1)), t0 = h0 && !ROUTE[h0] && document.getElementById(h0); if (t0) setTimeout(() => t0.scrollIntoView({ behavior: "instant", block: "start" }), 80); }
     }
   </script>
   <!-- === AI YORDAMCHI === -->
