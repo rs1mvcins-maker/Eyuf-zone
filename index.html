@@ -2695,5 +2695,521 @@
   </script>
   <!-- === /MENING NATIJAM === -->
 
+  <!-- === KABINET (hujjatlar, esse, checklist) === -->
+  <style>
+    .kb { position:fixed; inset:0; z-index:112; overflow-y:auto; background:#f1f1f1; color:#0d0d0d; font-family:"Inter Tight",Inter,Arial,sans-serif;
+      background-image:radial-gradient(#d6d6d6 1px, transparent 1.2px); background-size:22px 22px; opacity:0; visibility:hidden; transition:opacity .25s, visibility .25s; }
+    .kb.on { opacity:1; visibility:visible; }
+    .kb * { box-sizing:border-box; }
+    .kb-in { max-width:1180px; margin:0 auto; padding:22px max(3vw,14px) 80px; }
+    .kb-top { display:flex; align-items:center; gap:12px; margin-bottom:22px; flex-wrap:wrap; }
+    .kb-top a.bk { display:inline-flex; align-items:center; gap:10px; height:46px; padding:0 18px 0 6px; border-radius:999px; background:#fff; color:#111; text-decoration:none; font-weight:600; font-size:15px; }
+    .kb-top a.bk i { width:34px; height:34px; border-radius:50%; background:#111; color:#fff; display:grid; place-items:center; font-style:normal; }
+    .kb-save { margin-left:auto; font-size:13.5px; color:#777; display:flex; align-items:center; gap:8px; }
+    .kb-save::before { content:""; width:8px; height:8px; border-radius:50%; background:#16a34a; }
+    .kb-save.wait::before { background:#d97706; } .kb-save.err::before { background:#e11d48; } .kb-save.err { color:#e11d48; }
+    .kb h2 { font-size:clamp(34px,5.4vw,72px); letter-spacing:-.055em; line-height:.95; font-weight:600; margin:0; }
+    .kb h2 span { color:#9a9a9a; }
+    .kb-sub { color:#777; font-size:16px; margin:12px 0 24px; max-width:720px; line-height:1.45; }
+    .kb-grid { display:grid; grid-template-columns:250px minmax(0,1fr); gap:16px; align-items:start; } .kb-grid > * { min-width:0; }
+    .kb-nav { position:sticky; top:16px; background:#fff; border-radius:24px; padding:10px; display:flex; flex-direction:column; gap:2px; }
+    .kb-nav button { all:unset; box-sizing:border-box; cursor:pointer; display:grid; grid-template-columns:26px 1fr auto; gap:10px; align-items:center; padding:11px 12px; border-radius:16px; font-size:14.5px; font-weight:500; }
+    .kb-nav button:hover { background:#f5f6ff; } .kb-nav button.on { background:#111; color:#fff; }
+    .kb-nav button .ic { font-size:17px; text-align:center; }
+    .kb-dot { width:10px; height:10px; border-radius:50%; background:#e3e3e3; }
+    .kb-dot.part { background:#c7cbff; } .kb-dot.full { background:#1020ff; } .kb-dot.wait { background:#d97706; } .kb-dot.ok { background:#16a34a; } .kb-dot.fix { background:#e11d48; }
+    .kb-card { background:#fff; border-radius:24px; padding:24px; margin-bottom:14px; }
+    .kb-card h3 { font-size:21px; letter-spacing:-.03em; font-weight:600; margin:0 0 4px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .kb-card .lead { color:#777; font-size:14px; margin:0 0 18px; line-height:1.45; }
+    .kb-f { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px 18px; }
+    .kb-f .w2 { grid-column:span 2; } .kb-f .w3 { grid-column:1/-1; }
+    .kb label.fl { display:flex; flex-direction:column; gap:7px; font-size:13.5px; font-weight:600; color:#555; min-width:0; }
+    .kb label.fl > span.l { display:block; min-height:18px; } .kb label.fl em { color:#e11d48; font-style:normal; margin-left:3px; }
+    .kb .in { width:100%; height:46px; border:1.5px solid transparent; border-radius:14px; padding:0 14px; background:#f3f4f6; outline:none; font:500 15px "Inter Tight",Inter,Arial,sans-serif; color:#111; transition:border-color .2s, background .2s; }
+    .kb .in:focus { border-color:#1020ff; background:#fff; box-shadow:0 0 0 4px rgba(16,32,255,.08); }
+    .kb select.in { appearance:none; -webkit-appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 1.5 9 4.5M3 7.5 6 10.5 9 7.5' fill='none' stroke='%23777' stroke-width='1.5'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; padding-right:34px; }
+    .kb .in.bad { border-color:#e11d48; background:#fff5f7; }
+    .kb .grp { display:flex; } .kb .grp .in:first-child { border-radius:14px 0 0 14px; } .kb .grp .in + .in { border-radius:0 14px 14px 0; width:96px; flex:none; background-color:#e9eaee; }
+    .kb .rad { display:flex; gap:18px; align-items:center; height:46px; font-weight:500; color:#222; font-size:15px; }
+    .kb .rad label { display:flex; align-items:center; gap:8px; cursor:pointer; }
+    .kb .rad input { width:18px; height:18px; accent-color:#1020ff; margin:0; }
+    .kb .note { font-size:12.5px; color:#888; font-weight:500; line-height:1.4; }
+    .kb .warn { font-size:13px; color:#b45309; background:#fff7ea; border-radius:12px; padding:8px 12px; font-weight:500; line-height:1.4; }
+    .kb-rules { background:#f5f6ff; border-radius:16px; padding:12px 16px; color:#3a3f8f; font-size:14px; line-height:1.5; margin-bottom:18px; }
+    .kb-file { display:flex; flex-direction:column; gap:6px; }
+    .kb-up { display:flex; align-items:stretch; height:46px; border-radius:14px; background:#f3f4f6; overflow:hidden; border:1.5px dashed #cfd3dc; }
+    .kb-up label { display:flex; align-items:center; gap:8px; padding:0 14px; background:#e7e9ff; color:#1020ff; font-weight:600; font-size:14px; cursor:pointer; white-space:nowrap; }
+    .kb-up label:hover { background:#dcdfff; } .kb-up input { display:none; }
+    .kb-up span { display:flex; align-items:center; padding:0 12px; color:#999; font-size:13px; font-weight:500; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+    .kb-chip { display:flex; align-items:center; gap:8px; background:#f3f4f6; border-radius:12px; padding:7px 8px 7px 12px; font-size:13.5px; font-weight:500; color:#222; min-width:0; }
+    .kb-chip b { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
+    .kb-chip small { color:#888; flex:none; }
+    .kb-chip button { all:unset; cursor:pointer; flex:none; height:28px; padding:0 10px; border-radius:999px; background:#fff; font-size:12.5px; font-weight:600; display:flex; align-items:center; }
+    .kb-chip button.x { color:#e11d48; padding:0 9px; }
+    .kb-btn { all:unset; box-sizing:border-box; cursor:pointer; display:inline-flex; align-items:center; gap:8px; height:44px; padding:0 18px; border-radius:999px; background:#f2f2f2; font-weight:600; font-size:14.5px; color:#111; }
+    .kb-btn:hover { background:#e7e7e7; } .kb-btn.blue { background:#1020ff; color:#fff; } .kb-btn.blue:hover { background:#3341ff; }
+    .kb-btn.red { color:#e11d48; background:#fff1f3; } .kb-btn.sm { height:34px; padding:0 14px; font-size:13px; }
+    .kb-btn:disabled, .kb-btn[aria-disabled="true"] { opacity:.5; cursor:default; }
+    .kb-uni { border:1.5px solid #eceef3; border-radius:20px; padding:18px; margin-bottom:14px; }
+    .kb-uni-h { display:flex; align-items:center; gap:10px; margin-bottom:16px; flex-wrap:wrap; }
+    .kb-uni-h b { font-size:16px; } .kb-uni-h .sp { flex:1; }
+    .kb-badge { display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; padding:5px 11px; border-radius:999px; background:#f2f2f2; color:#666; letter-spacing:0; }
+    .kb-badge.wait { background:#fff7ea; color:#b45309; } .kb-badge.ok { background:#effaf3; color:#15803d; } .kb-badge.fix { background:#fff1f3; color:#e11d48; }
+    .kb-rev { border-radius:16px; padding:12px 16px; margin:0 0 18px; font-size:14.5px; line-height:1.5; }
+    .kb-rev.ok { background:#effaf3; color:#14532d; } .kb-rev.fix { background:#fff1f3; color:#881337; }
+    .kb-rev b { display:block; margin-bottom:2px; } .kb-rev p { margin:0; white-space:pre-wrap; }
+    .kb-foot { display:flex; align-items:center; gap:12px; margin-top:20px; flex-wrap:wrap; }
+    .kb-foot .note { flex:1; min-width:200px; }
+    .kb-kpi { display:grid; grid-template-columns:1.3fr 1fr 1fr 1fr; gap:12px; margin-bottom:14px; }
+    .kb-k { background:#fff; border-radius:24px; padding:18px 20px; }
+    .kb-k b { display:block; font-size:36px; letter-spacing:-.05em; font-weight:600; line-height:1.05; }
+    .kb-k span { color:#777; font-size:13.5px; }
+    .kb-k.big { background:#1020ff; color:#fff; } .kb-k.big span { color:rgba(255,255,255,.78); }
+    .kb-tr { height:8px; border-radius:8px; background:rgba(255,255,255,.25); margin-top:12px; overflow:hidden; } .kb-tr i { display:block; height:100%; background:#fff; border-radius:8px; transition:width .8s; }
+    .kb-secs { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+    .kb-sec { all:unset; box-sizing:border-box; cursor:pointer; background:#f7f7f9; border-radius:18px; padding:14px 16px; display:flex; flex-direction:column; gap:8px; }
+    .kb-sec:hover { background:#eef0ff; }
+    .kb-sec b { font-size:15px; font-weight:600; } .kb-sec .ln { height:6px; border-radius:6px; background:#e3e3e3; overflow:hidden; } .kb-sec .ln i { display:block; height:100%; background:#1020ff; }
+    .kb-sec small { color:#888; font-size:12.5px; display:flex; justify-content:space-between; gap:6px; align-items:center; }
+    .kb-chk-st { margin-bottom:18px; } .kb-chk-st h4 { font-size:13px; text-transform:uppercase; letter-spacing:.05em; color:#888; margin:0 0 8px; font-weight:600; }
+    .kb-ci { display:grid; grid-template-columns:28px minmax(0,1fr) 150px 30px; gap:10px; align-items:center; padding:8px 6px; border-bottom:1px dashed #ececec; }
+    .kb-ci:last-child { border-bottom:none; }
+    .kb-ci input[type=checkbox] { width:20px; height:20px; accent-color:#1020ff; margin:0; cursor:pointer; }
+    .kb-ci .t { font-size:15px; font-weight:500; } .kb-ci.done .t { color:#999; text-decoration:line-through; }
+    .kb-ci .t small { display:block; font-size:12px; color:#888; text-decoration:none; margin-top:2px; } .kb-ci .t small.late { color:#e11d48; font-weight:600; } .kb-ci .t small.soon { color:#b45309; font-weight:600; }
+    .kb-ci .t a { color:#1020ff; text-decoration:none; font-size:12px; font-weight:600; }
+    .kb-ci .in { height:38px; font-size:13.5px; padding:0 10px; border-radius:11px; }
+    .kb-ci .del { all:unset; cursor:pointer; color:#bbb; font-size:18px; text-align:center; } .kb-ci .del:hover { color:#e11d48; }
+    .kb-add { display:flex; gap:8px; margin-top:10px; } .kb-add .in { flex:1; }
+    .kb-es { width:100%; min-height:62vh; resize:vertical; border:1.5px solid #eceef3; border-radius:18px; padding:22px 24px; font:400 16.5px/1.65 Georgia,"Times New Roman",serif; color:#1a1a1a; outline:none; background:#fff; }
+    .kb-es:focus { border-color:#1020ff; box-shadow:0 0 0 4px rgba(16,32,255,.06); }
+    .kb-es-bar { display:flex; gap:16px; align-items:center; flex-wrap:wrap; margin:10px 0 0; color:#777; font-size:13.5px; }
+    .kb-es-bar b { color:#111; }
+    .kb-tips { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:16px; }
+    .kb-tips div { background:#f5f6ff; border-radius:14px; padding:10px 12px; font-size:12.5px; color:#3a3f8f; line-height:1.4; } .kb-tips b { display:block; font-size:13px; color:#1020ff; margin-bottom:2px; }
+    .kb-parts { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:8px 10px; }
+    .kb-toast { position:fixed; left:50%; bottom:22px; transform:translate(-50%,20px); background:#111; color:#fff; padding:12px 18px; border-radius:999px; font-size:14px; z-index:130; opacity:0; transition:.2s; pointer-events:none; font-family:"Inter Tight",Inter,Arial,sans-serif; }
+    .kb-toast.on { opacity:1; transform:translate(-50%,0); }
+    .kb-load { padding:60px 0; text-align:center; color:#888; }
+    @media (max-width:900px) {
+      .kb-grid { grid-template-columns:1fr; }
+      .kb-nav { position:sticky; top:0; z-index:2; flex-direction:row; overflow-x:auto; border-radius:18px; padding:6px; scrollbar-width:none; }
+      .kb-nav button { grid-template-columns:auto auto; white-space:nowrap; padding:9px 12px; font-size:13.5px; } .kb-nav button .ic { display:none; }
+      .kb-f { grid-template-columns:minmax(0,1fr); } .kb-f .w2 { grid-column:auto; } .kb-uni { padding:14px; }
+      .kb-kpi { grid-template-columns:1fr 1fr; } .kb-k.big { grid-column:1/-1; } .kb-secs { grid-template-columns:1fr; }
+      .kb-card { padding:18px; border-radius:20px; } .kb-ci { grid-template-columns:26px minmax(0,1fr) 30px; } .kb-ci .in { grid-column:2/3; }
+      .kb-tips { grid-template-columns:1fr 1fr; } .kb-es { padding:16px; font-size:16px; }
+    }
+    @media (prefers-reduced-motion:reduce) { .kb { transition:none; } }
+  </style>
+  <section class="kb" id="kb" aria-label="Kabinetim" hidden></section>
+  <div class="kb-toast" id="kbToast"></div>
+  <script>
+  document.addEventListener("eyuf:ready", function () {
+    if (!window.EYUF) return;
+    const API = "https://eyuf-api.yudlashevakamila.workers.dev";
+    const el = document.getElementById("kb");
+    const E = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const tok = () => { try { return localStorage.getItem("eyuf_token") || ""; } catch (e) { return ""; } };
+    const toast = (t) => { const x = document.getElementById("kbToast"); x.textContent = t; x.classList.add("on"); clearTimeout(x._t); x._t = setTimeout(() => x.classList.remove("on"), 2600); };
+    const DAY = 86400000;
+
+    // ---------- ro'yxatlar ----------
+    const COUNTRIES = ["AQSH", "BUYUK BRITANIYA", "GERMANIYA", "FRANSIYA", "ITALIYA", "ISPANIYA", "NIDERLANDIYA", "BELGIYA", "SHVEYTSARIYA", "AVSTRIYA", "SHVETSIYA", "FINLANDIYA", "DANIYA", "NORVEGIYA", "IRLANDIYA", "POLSHA", "CHEXIYA", "VENGRIYA", "KANADA", "AVSTRALIYA", "YANGI ZELANDIYA", "YAPONIYA", "JANUBIY KOREYA", "XITOY", "SINGAPUR", "MALAYZIYA", "TURKIYA", "BAA", "ROSSIYA", "BOSHQA"];
+    const CUR = ["USD", "EUR", "GBP", "CHF", "CAD", "AUD", "JPY", "KRW", "CNY", "SGD", "TRY", "RUB", "UZS"];
+    const AREAS = {
+      "Ta'lim": ["Ta'lim", "Pedagogika", "Maktabgacha ta'lim"],
+      "Gumanitar fanlar va san'at": ["San'at", "Gumanitar fanlar", "Tillar", "Tarix va arxeologiya"],
+      "Ijtimoiy fanlar, jurnalistika va axborot": ["Ijtimoiy va xulq-atvor fanlari", "Iqtisodiyot", "Siyosatshunoslik va xalqaro munosabatlar", "Psixologiya", "Jurnalistika va axborot"],
+      "Biznes, boshqaruv va huquq": ["Biznes va boshqaruv", "Moliya, bank ishi va sug'urta", "Buxgalteriya va audit", "Marketing", "Huquq"],
+      "Tabiiy fanlar, matematika va statistika": ["Biologiya va tegishli fanlar", "Atrof-muhit", "Fizika", "Kimyo", "Yer haqidagi fanlar", "Matematika va statistika"],
+      "Axborot-kommunikatsiya texnologiyalari": ["Axborot-kommunikatsiya texnologiyalari", "Kompyuter injiniringi", "Ma'lumotlar tahlili va sun'iy intellekt", "Kiberxavfsizlik"],
+      "Muhandislik, ishlov berish va qurilish": ["Muhandislik", "Ishlab chiqarish va qayta ishlash", "Arxitektura va qurilish", "Energetika", "Transport muhandisligi"],
+      "Qishloq, o'rmon, baliq xo'jaligi va veterinariya": ["Qishloq xo'jaligi", "O'rmon xo'jaligi", "Baliqchilik", "Veterinariya"],
+      "Sog'liqni saqlash va ijtimoiy ta'minot": ["Sog'liqni saqlash", "Tibbiyot", "Farmatsiya", "Ijtimoiy ta'minot"],
+      "Xizmatlar": ["Turizm va mehmonxona xizmati", "Sport", "Transport xizmatlari", "Xavfsizlik xizmatlari"],
+    };
+    const LANG = ["IELTS", "TOEFL iBT", "Duolingo English Test", "PTE Academic", "Cambridge (C1 Advanced / C2 Proficiency)", "TestDaF", "Goethe-Zertifikat", "DELF / DALF", "DELE", "JLPT", "TOPIK", "HSK", "TORFL", "Boshqa"];
+    const REGIONS = ["Toshkent shahar", "Toshkent viloyati", "Andijon viloyati", "Buxoro viloyati", "Farg'ona viloyati", "Jizzax viloyati", "Xorazm viloyati", "Namangan viloyati", "Navoiy viloyati", "Qashqadaryo viloyati", "Qoraqalpog'iston Respublikasi", "Samarqand viloyati", "Sirdaryo viloyati", "Surxondaryo viloyati"];
+    const INST = ["Umumiy o'rta ta'lim maktabi", "Ixtisoslashtirilgan maktab", "Prezident maktabi", "Akademik litsey", "Kasb-hunar kolleji / texnikum", "Oliy ta'lim muassasasi (bakalavr)", "Oliy ta'lim muassasasi (magistratura)", "Xorijiy ta'lim muassasasi"];
+    const TESTS = {
+      SAT: { parts: [["Matematika", 200, 800], ["Ingliz tili (Reading and Writing)", 200, 800]], sum: true, min: 1300, range: "400–1600" },
+      GRE: { parts: [["Verbal Reasoning", 130, 170], ["Quantitative Reasoning", 130, 170], ["Analytical Writing", 0, 6]], pct: true },
+      GMAT: { parts: [["Quantitative", 60, 90], ["Verbal", 60, 90], ["Data Insights", 60, 90]], pct: true, range: "205–805" },
+      "A-level": { alevel: true },
+    };
+    const GRADES = ["A*", "A", "B", "C", "D", "E"];
+    const CHECK = [
+      ["Hujjatlarni yig'ish", [["passport", "Xorijga chiqish pasporti"], ["lang", "Xalqaro til sertifikati", "lang"], ["diplom", "Attestat / diplom va ilovasi", "edu"], ["tarjima", "Diplom va ilovaning notarial tarjimasi"]]],
+      ["Universitet", [["uni_tanlov", "Universitet va dasturni tanlash"], ["uni_ariza", "Universitetga ariza topshirish"], ["offer", "Qabul xati (offer)", "uni"], ["grant", "Grant / scholarship xati (bo'lsa)"]]],
+      ["EYUF arizasi", [["motiv", "Motivatsion xat / esse", "essay"], ["tavsiya1", "Tavsiyanoma (1)"], ["tavsiya2", "Tavsiyanoma (2)"], ["cv", "CV (rezyume)"], ["test", "Test sinovidan ozod etuvchi sertifikat (bo'lsa)", "test"], ["tibbiy", "Tibbiy ma'lumotnoma"], ["eyuf_ariza", "EYUF portalida ariza topshirish"]]],
+      ["Tanlov", [["test_sinov", "Test sinovi (ozod bo'lmasangiz)"], ["suhbat_tayyor", "Suhbatga tayyorgarlik", null, "#sohalar"], ["suhbat", "Suhbat"]]],
+    ];
+    const SECS = [
+      { k: "umumiy", ic: "🏠", t: "Umumiy holat" },
+      { k: "chk", ic: "✅", t: "Muddatlar va checklist" },
+      { k: "uni", ic: "🎓", t: "Xorijiy universitet" },
+      { k: "lang", ic: "🗣️", t: "Til sertifikati" },
+      { k: "hudud", ic: "📍", t: "Hudud" },
+      { k: "edu", ic: "🏫", t: "Ta'lim muassasasi" },
+      { k: "test", ic: "📝", t: "Test sertifikati" },
+      { k: "essay", ic: "✍️", t: "Esse" },
+    ];
+
+    // ---------- holat ----------
+    let D = {}, FILES = [], REV = {}, loaded = false, loading = false, cur = "umumiy", back = "#sohalar", saveT = null, saving = false, dirty = false;
+    async function api(path, opts = {}) {
+      let r;
+      try { r = await fetch(API + path, { method: opts.method || "GET", headers: { Authorization: "Bearer " + tok(), ...(opts.type ? { "Content-Type": opts.type } : opts.body ? { "Content-Type": "application/json" } : {}) },
+        body: opts.raw || (opts.body ? JSON.stringify(opts.body) : undefined) }); }
+      catch (e) { throw new Error("Serverga ulanib bo'lmadi. Internetni tekshiring."); }
+      if (opts.blob && r.ok) return r.blob();
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || "Xatolik yuz berdi.");
+      return d;
+    }
+    function get(p) { return p.split(".").reduce((o, k) => (o == null ? undefined : o[k]), D); }
+    function set(p, v) { const ks = p.split("."); let o = D; ks.slice(0, -1).forEach((k, i) => { if (o[k] == null || typeof o[k] !== "object") o[k] = /^\d+$/.test(ks[i + 1]) ? [] : {}; o = o[k]; }); o[ks[ks.length - 1]] = v; }
+    function itemOf(p) { const s = p.split("."); return s[0] === "unis" ? "uni." + (D.unis[+s[1]] || {}).id : s[0]; }
+    function touch(item) { D._t = D._t || {}; D._t[item] = Date.now(); }
+    function setState(cls, txt) { const s = el.querySelector(".kb-save"); if (s) { s.className = "kb-save " + cls; s.textContent = txt; } }
+    function schedule() { dirty = true; setState("wait", "Saqlanmoqda…"); clearTimeout(saveT); saveT = setTimeout(save, 1200); }
+    async function save() {
+      if (saving) { saveT = setTimeout(save, 600); return; }
+      saving = true; dirty = false; D._sum = summary();
+      try { await api("/cabinet", { method: "PUT", body: { data: D } }); if (!dirty) setState("", "Saqlandi · " + new Date().toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" })); }
+      catch (e) { dirty = true; setState("err", e.message + " Qayta urinilmoqda…"); clearTimeout(saveT); saveT = setTimeout(save, 8000); }
+      saving = false;
+    }
+    addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+    // ---------- to'liqlik va tekshiruv holati ----------
+    const filled = (v) => v != null && String(v).trim() !== "";
+    const filesOf = (slot) => FILES.filter((f) => f.slot === slot);
+    function reqs(item) {
+      if (item.startsWith("uni.")) {
+        const u = (D.unis || []).find((x) => "uni." + x.id === item) || {}, s = "uni." + u.id;
+        return [u.country, u.name, u.fee, u.grant, filesOf(s + ".offer").length, filesOf(s + ".status").length, u.studying, u.area, u.field, u.specUz, u.specEn, u.offer];
+      }
+      const x = D[item] || {};
+      if (item === "lang") return [x.type, x.id, x.date, x.score, filesOf("lang.cert").length];
+      if (item === "hudud") return [x.country].concat(x.country === "O'ZBEKISTON" ? [x.region, x.district] : []);
+      if (item === "edu") return [x.kind, x.inst, filesOf("edu.doc").length, filesOf("edu.app").length];
+      if (item === "test") { if (x.has === "yoq") return [1]; if (!x.has) return [0];
+        const T = TESTS[x.type]; const base = [x.type, x.id, x.date, filesOf("test.cert").length];
+        if (!T) return base; if (T.alevel) return base.concat([(x.subj || []).filter((s) => s.n && s.g).length]);
+        return base.concat(T.parts.map((_, i) => (x.parts || {})[i]), T.pct ? [x.pct] : [x.total]); }
+      if (item === "essay") return [(x.text || "").trim().split(/\s+/).filter(Boolean).length >= 150 ? 1 : 0];
+      return [];
+    }
+    function pct(item) { const r = reqs(item); return r.length ? r.filter((v) => (typeof v === "number" ? v > 0 : filled(v))).length / r.length : 0; }
+    function items() { return (D.unis && D.unis.length ? D.unis.map((u) => "uni." + u.id) : ["uni.x"]).concat(["lang", "hudud", "edu", "test", "essay"]); }
+    function status(item) {
+      const r = REV[item], t = (D._t || {})[item] || 0, ready = (D._ready || {})[item];
+      if (r && r.at >= t && r.at >= (ready || 0)) return { k: r.s, rev: r };
+      if (ready && ready >= t) return { k: "wait" };
+      return { k: pct(item) >= 1 ? "full" : pct(item) > 0 ? "part" : "" , edited: !!r };
+    }
+    const BADGE = { ok: "✓ To'g'ri", fix: "Tuzatish kerak", wait: "Tekshirish kutilmoqda", full: "To'ldirildi", part: "To'ldirilmoqda", "": "Boshlanmagan" };
+    function badge(item) { const s = status(item); return `<span class="kb-badge ${s.k}">${BADGE[s.k]}${s.edited ? " · o'zgartirildi" : ""}</span>`; }
+    function secStatus(k) {
+      const its = k === "uni" ? items().filter((x) => x.startsWith("uni.")) : [k];
+      const st = its.map((i) => status(i).k);
+      for (const s of ["fix", "wait", "ok"]) if (st.includes(s) && (s !== "ok" || st.every((x) => x === "ok"))) return s;
+      if (st.every((x) => x === "full" || x === "ok")) return "full";
+      return st.some((x) => x) ? "part" : "";
+    }
+    function chkList() { const c = D.chk || {}; return CHECK.flatMap(([, list]) => list.map((x) => ({ k: x[0], t: x[1], link: x[2], href: x[3], ...(c[x[0]] || {}) }))).concat((D.chkx || []).map((x, i) => ({ k: "x" + i, t: x.t, custom: i, done: x.done, due: x.due }))); }
+    function summary() {
+      const its = items().filter((i) => i !== "uni.x"), p = its.length ? its.reduce((s, i) => s + pct(i), 0) / its.length : 0;
+      const cl = chkList();
+      return { pct: Math.round(p * 100), words: words((D.essay || {}).text), chk: cl.filter((x) => x.done).length, chkAll: cl.length,
+      };
+    }
+    const words = (t) => String(t || "").trim().split(/\s+/).filter(Boolean).length;
+
+    // ---------- ko'rinish ----------
+    const opt = (list, v, ph) => `<option value="">${E(ph || "Tanlang")}</option>` + list.map((x) => `<option ${x === v ? "selected" : ""}>${E(x)}</option>`).join("");
+    const L = (t, req, inner, cls = "") => `<label class="fl ${cls}"><span class="l">${t}${req ? "<em>*</em>" : ""}</span>${inner}</label>`;
+    const inp = (p, ph = "", type = "text", extra = "") => `<input class="in" data-k="${p}" type="${type}" placeholder="${E(ph)}" value="${E(get(p))}" ${extra}>`;
+    const sel = (p, list, r = false, ph) => `<select class="in" data-k="${p}" ${r ? "data-r" : ""}>${opt(list, get(p), ph)}</select>`;
+    const radios = (p, pairs) => `<div class="rad">${pairs.map(([v, t]) => `<label><input type="radio" name="${p}" data-k="${p}" data-r value="${v}" ${get(p) === v ? "checked" : ""}>${t}</label>`).join("")}</div>`;
+    const kb = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+    function fileBox(slot, title, req, multi) {
+      const fs = filesOf(slot);
+      return `<div class="kb-file"><span class="l" style="font-size:13.5px;font-weight:600;color:#555">${title}${req ? "<em style='color:#e11d48;font-style:normal;margin-left:3px'>*</em>" : ""}</span>
+        ${fs.map((f) => `<div class="kb-chip"><span>📄</span><b title="${E(f.name)}">${E(f.name)}</b><small>${kb(f.size)}</small><button type="button" data-view="${f.id}">Ko'rish</button><button type="button" class="x" data-delf="${f.id}" aria-label="O'chirish">✕</button></div>`).join("")}
+        ${!fs.length || multi ? `<div class="kb-up"><label>⤒ ${fs.length ? "Yana fayl" : "Faylni yuklash"}<input type="file" data-up="${slot}" ${multi ? "data-multi" : ""} accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"></label><span>PDF, JPG, PNG, DOCX · 5 MB gacha</span></div>` : ""}</div>`;
+    }
+    function revBox(item) {
+      const s = status(item);
+      if (!s.rev) return s.edited ? `<div class="kb-rev" style="background:#f5f6ff;color:#3a3f8f"><b>Siz tekshiruvdan keyin o'zgartirdingiz</b><p>Tayyor bo'lsa, qayta tekshirishga yuboring.</p></div>` : "";
+      return `<div class="kb-rev ${s.k}"><b>${s.k === "ok" ? "✓ O'qituvchi tasdiqladi" : "✎ O'qituvchi izohi: tuzatish kerak"}</b>${s.rev.c ? `<p>${E(s.rev.c)}</p>` : ""}</div>`;
+    }
+    function foot(item) {
+      const s = status(item), p = Math.round(pct(item) * 100);
+      return `<div class="kb-foot"><span class="note">To'ldirilgan: <b>${p}%</b>. Majburiy maydonlar <em style="color:#e11d48;font-style:normal">*</em> bilan belgilangan. O'zgarishlar avtomatik saqlanadi.</span>
+        ${s.k === "wait" ? `<button class="kb-btn sm" data-unready="${item}">Yuborishni bekor qilish</button>` : s.k === "ok" ? "" : `<button class="kb-btn blue" data-ready="${item}">Tekshirishga yuborish →</button>`}</div>`;
+    }
+
+    function vUmumiy() {
+      const u = EYUF.user, first = (u.name || u.login).split(/\s+/)[0], sm = summary();
+      const cl = chkList().filter((x) => !x.done && x.due).sort((a, b) => a.due.localeCompare(b.due));
+      const next = cl[0], days = next ? Math.ceil((new Date(next.due + "T23:59") - Date.now()) / DAY) : null;
+      const revs = Object.values(REV), fix = items().filter((i) => status(i).k === "fix").length, ok = items().filter((i) => status(i).k === "ok").length;
+      const card = (k, t, its) => { const p = Math.round(its.reduce((s, i) => s + pct(i), 0) / its.length * 100), st = secStatus(k);
+        return `<button class="kb-sec" data-go="${k}"><b>${t}</b><div class="ln"><i style="width:${p}%"></i></div><small><span>${p}% to'ldirilgan</span><span class="kb-badge ${st}">${BADGE[st]}</span></small></button>`; };
+      return `<div class="kb-kpi">
+          <div class="kb-k big"><b>${sm.pct}%</b><span>hujjatlar to'ldirilgan</span><div class="kb-tr"><i style="width:${sm.pct}%"></i></div></div>
+          <div class="kb-k"><b>${sm.chk}<small style="font-size:16px;color:#999">/${sm.chkAll}</small></b><span>checklist bajarilgan</span></div>
+          <div class="kb-k"><b style="${days != null && days < 7 ? "color:#e11d48" : ""}">${days == null ? "—" : days < 0 ? "!" : days}</b><span>${next ? (days < 0 ? "muddat o'tgan: " : "kun qoldi: ") + E(next.t) : "muddat qo'yilmagan"}</span></div>
+          <div class="kb-k"><b>${ok}<small style="font-size:16px;color:#999"> ✓</small>${fix ? ` <small style="font-size:22px;color:#e11d48">${fix} ✎</small>` : ""}</b><span>${revs.length ? "o'qituvchi tasdiqlagan / tuzatish" : "hali tekshirilmagan"}</span></div>
+        </div>
+        ${fix ? `<div class="kb-card" style="background:#fff1f3"><h3 style="color:#881337">✎ ${fix} ta bo'limni tuzatish kerak</h3><p class="lead" style="margin:0;color:#881337">O'qituvchi izohlarini ko'ring: ${items().filter((i) => status(i).k === "fix").map((i) => `<a href="#" data-go="${i.startsWith("uni.") ? "uni" : i}" style="color:#e11d48;font-weight:600">${E((SECS.find((s) => s.k === (i.startsWith("uni.") ? "uni" : i)) || {}).t)}</a>`).join(", ")}</p></div>` : ""}
+        <div class="kb-card"><h3>Bo'limlar</h3><p class="lead">EYUF ariza formasidagi bo'limlar. Har birini to'ldirib, "Tekshirishga yuborish" tugmasini bosing: o'qituvchingiz tekshirib, "to'g'ri" yoki "tuzatish kerak" deb belgilaydi.</p>
+          <div class="kb-secs">${card("uni", "🎓 Xorijiy universitet", items().filter((i) => i.startsWith("uni.")))}${card("lang", "🗣️ Til sertifikati", ["lang"])}${card("hudud", "📍 Hudud", ["hudud"])}
+            ${card("edu", "🏫 Ta'lim muassasasi", ["edu"])}${card("test", "📝 Test sertifikati", ["test"])}${card("essay", "✍️ Esse · " + sm.words + " so'z", ["essay"])}</div></div>
+        <p class="note" style="padding:0 6px">Bu kabinet tayyorgarlik uchun: ma'lumotlar faqat sizga va o'qituvchingizga ko'rinadi. Rasmiy ariza EYUF portalida topshiriladi.</p>`;
+    }
+    function vChk() {
+      const c = D.chk || {}, today = new Date().toISOString().slice(0, 10);
+      const row = (x) => { const d = x.due ? Math.ceil((new Date(x.due + "T23:59") - Date.now()) / DAY) : null;
+        const auto = x.link && (x.link === "uni" ? items().some((i) => i.startsWith("uni.") && i !== "uni.x" && pct(i) >= 1) : pct(x.link) >= 1);
+        const lbl = x.done ? "" : d == null ? "" : d < 0 ? `<small class="late">Muddat ${-d} kun o'tdi</small>` : d <= 7 ? `<small class="soon">${d} kun qoldi</small>` : `<small>${d} kun qoldi</small>`;
+        return `<div class="kb-ci ${x.done ? "done" : ""}"><input type="checkbox" data-chk="${x.k}" ${x.done ? "checked" : ""} aria-label="${E(x.t)}">
+          <span class="t">${E(x.t)}${lbl}${auto && !x.done ? `<small>Kabinetda to'ldirilgan ✓ — belgilashingiz mumkin</small>` : ""}${x.link ? ` <a href="#" data-go="${x.link}">Bo'limga →</a>` : x.href ? ` <a href="${x.href}">Ochish →</a>` : ""}</span>
+          <input class="in" type="date" data-due="${x.k}" value="${E(x.due || "")}" aria-label="Muddat">
+          ${x.custom != null ? `<button class="del" data-delc="${x.custom}" aria-label="O'chirish">✕</button>` : "<span></span>"}</div>`; };
+      const all = chkList(), done = all.filter((x) => x.done).length;
+      return `<div class="kb-card"><h3>Muddatlar va checklist <span class="kb-badge ${done === all.length ? "ok" : ""}">${done} / ${all.length}</span></h3>
+        <p class="lead">Har bir bosqich uchun muddat qo'ying va bajarilganini belgilang. Muddati yaqinlashganlar sariq, o'tganlar qizil rangda ko'rinadi.</p>
+        ${CHECK.map(([st, list], i) => `<div class="kb-chk-st"><h4>${i + 1}. ${E(st)}</h4>${list.map((x) => row({ k: x[0], t: x[1], link: x[2], href: x[3], ...(c[x[0]] || {}) })).join("")}</div>`).join("")}
+        <div class="kb-chk-st"><h4>Mening qo'shimchalarim</h4>${(D.chkx || []).map((x, i) => row({ k: "x" + i, t: x.t, custom: i, done: x.done, due: x.due })).join("") || `<p class="note">Masalan: "Universitet portfoliosini yuborish".</p>`}
+          <div class="kb-add"><input class="in" id="kbNewChk" placeholder="Yangi band qo'shish" maxlength="120"><button class="kb-btn blue sm" data-addc style="height:46px">Qo'shish</button></div></div></div>`;
+    }
+    function vUni() {
+      if (!D.unis || !D.unis.length) D.unis = [{ id: 0, main: true, feeCur: "GBP", grantCur: "GBP" }];
+      return `<div class="kb-card"><h3>Xorijda ta'lim muassasalarining ma'lumoti</h3>
+        <p class="lead">Qabul xati olgan (yoki olmoqchi bo'lgan) universitetingiz. Bir nechta bo'lsa, "Yana qo'shish" orqali qo'shing.</p>
+        ${D.unis.map((u, i) => { const p = "unis." + i, s = "uni." + u.id, ar = AREAS[u.area] || [];
+          return `<div class="kb-uni"><div class="kb-uni-h"><b>${u.main ? "Asosiy universitet" : "Qo'shimcha universitet " + i}</b>${badge(s)}<span class="sp"></span>
+            ${!u.main ? `<button class="kb-btn sm" data-main="${i}">Asosiy qilish</button>` : ""}${D.unis.length > 1 ? `<button class="kb-btn sm red" data-deluni="${i}">O'chirish</button>` : ""}</div>
+            ${revBox(s)}
+            <div class="kb-f">
+              ${L("Mamlakat", 1, sel(p + ".country", COUNTRIES))}
+              ${L("Top universitet", 1, inp(p + ".name", "Masalan: University of Manchester"))}
+              ${L("Reyting", 0, inp(p + ".rank", "Masalan: QS №…, THE №…"))}
+              ${L("Talab qilinayotgan tuition fee miqdori", 1, `<div class="grp">${inp(p + ".fee", "0,00", "text", 'inputmode="decimal"')}<select class="in" data-k="${p}.feeCur">${opt(CUR, u.feeCur, "—")}</select></div>`)}
+              ${L("Universitet ajratgan grant miqdori (scholarship)", 1, `<div class="grp">${inp(p + ".grant", "0,00 (bo'lmasa 0)", "text", 'inputmode="decimal"')}<select class="in" data-k="${p}.grantCur">${opt(CUR, u.grantCur, "—")}</select></div><span id="kbGp${i}">${grantPct(u)}</span>`)}
+              <span></span>
+              ${fileBox(s + ".offer", "Qabul hujjati (offer)", 1)}
+              ${fileBox(s + ".grant", "Grant miqdorini tasdiqlovchi hujjat", 0)}
+              ${fileBox(s + ".status", "O'quv holatini tasdiqlovchi hujjatlar", 1, true)}
+              ${L("Hozirda ushbu ta'lim muassasasida tahsil olmoqdamisiz?", 1, radios(p + ".studying", [["ha", "Ha"], ["yoq", "Yo'q"]]))}
+              ${L("Bilim sohasi", 1, sel(p + ".area", Object.keys(AREAS), true))}
+              ${L("Ta'lim sohasi", 1, sel(p + ".field", ar.includes(u.field) || !u.field ? ar : ar.concat([u.field]), false, ar.length ? "Tanlang" : "Avval bilim sohasini tanlang"))}
+              ${L("O'qishga kirgan mutaxassislik nomi (o'zbek tilida)", 1, inp(p + ".specUz", "Masalan: Arxitektura"))}
+              ${L("O'qishga kirgan mutaxassislik nomi (ingliz tilida)", 1, inp(p + ".specEn", "Masalan: Architecture BA (Hons)"))}
+              <span></span>
+              ${L("Qabul xati turi", 1, radios(p + ".offer", [["shartli", "Shartli (conditional)"], ["shartsiz", "Shartsiz (unconditional)"]]))}
+            </div>${foot(s)}</div>`; }).join("")}
+        <button class="kb-btn" data-adduni>⊕ Yana qo'shish</button></div>`;
+    }
+    function grantPct(u) { const f = parseFloat(String(u.fee || "").replace(/\s/g, "").replace(",", ".")), g = parseFloat(String(u.grant || "").replace(/\s/g, "").replace(",", "."));
+      return f > 0 && g >= 0 && u.feeCur === u.grantCur ? `<span class="note">Tuition fee'ning ${(g * 100 / f).toFixed(1)}% qismi</span>` : ""; }
+    function vLang() {
+      return `<div class="kb-card"><h3>Xalqaro til sertifikati bo'yicha ma'lumot ${badge("lang")}</h3><p class="lead">Sertifikatingizdagi ma'lumotlarni aynan sertifikatdagidek kiriting.</p>${revBox("lang")}
+        <div class="kb-f">
+          ${L("Sizda mavjud xalqaro sertifikatni tanlang", 1, sel("lang.type", LANG))}
+          ${L("Sertifikat identifikatsiya raqami", 1, inp("lang.id", "Masalan: 24UZ…"))}
+          ${L("Sertifikat berilgan sanasi", 1, inp("lang.date", "", "date"))}
+          ${L("Umumiy balini ko'rsating", 1, inp("lang.score", "Masalan: 7.0", "text", 'inputmode="decimal"'))}
+          ${fileBox("lang.cert", "Sertifikatni yuklang", 1)}
+        </div>${langWarn()}${foot("lang")}</div>`;
+    }
+    function langWarn() { const x = D.lang || {}; if (!x.date) return ""; const y = (Date.now() - new Date(x.date)) / (365.25 * DAY);
+      return y > 2 ? `<p class="warn" style="margin-top:14px">Sertifikat berilganiga ${y.toFixed(1)} yil bo'lgan. Ko'p sertifikatlar (masalan IELTS, TOEFL) 2 yil amal qiladi: muddatini tekshiring.</p>` : ""; }
+    function vHudud() {
+      const uz = get("hudud.country") === "O'ZBEKISTON";
+      return `<div class="kb-card"><h3>Hudud bo'yicha ma'lumot ${badge("hudud")}</h3><p class="lead">Hozir istiqomat qilayotgan joyingiz.</p>${revBox("hudud")}
+        <div class="kb-f">
+          ${L("Hozirda istiqomat qilayotgan davlat nomi", 1, sel("hudud.country", ["O'ZBEKISTON"].concat(COUNTRIES.filter((c) => c !== "BOSHQA")).concat(["BOSHQA"]), true))}
+          ${uz ? L("Agar O'zbekistonda istiqomat qilayotgan bo'lsangiz, hududingiz", 1, sel("hudud.region", REGIONS)) : "<span></span>"}
+          ${uz ? L("O'zbekistondagi istiqomat qilayotgan tuman nomi", 1, inp("hudud.district", "Masalan: Yakkasaroy tumani")) : ""}
+        </div>${foot("hudud")}</div>`;
+    }
+    function vEdu() {
+      const k = get("edu.kind"), nm = k === "diplom" ? "Diplom" : "Attestat";
+      return `<div class="kb-card"><h3>Ta'lim muassasasi ${badge("edu")}</h3><p class="lead">Oxirgi tamomlagan ta'lim muassasangiz hujjati.</p>${revBox("edu")}
+        <div class="kb-f">
+          ${L("Hujjat turi", 1, radios("edu.kind", [["attestat", "Attestat"], ["diplom", "Diplom"]]))}
+          ${L("Ta'lim muassasasini tanlang", 1, sel("edu.inst", INST))}
+          ${L("Muassasa nomi", 0, inp("edu.name", "Masalan: 110-maktab, TDTU"))}
+          ${fileBox("edu.doc", k ? nm : "Attestat / diplom", 1)}
+          ${fileBox("edu.app", (k ? nm : "Attestat / diplom") + " ilovasi", 1)}
+        </div>${foot("edu")}</div>`;
+    }
+    function vTest() {
+      const x = D.test || {}, T = TESTS[x.type];
+      let parts = "";
+      if (T && T.alevel) {
+        const subj = x.subj && x.subj.length ? x.subj : [{}, {}, {}];
+        if (!x.subj) D.test.subj = subj;
+        parts = `<div class="w3"><span class="l" style="font-size:13.5px;font-weight:600;color:#555">Fanlar bo'yicha baholar<em style="color:#e11d48;font-style:normal;margin-left:3px">*</em></span>
+          <div class="kb-parts" style="margin-top:8px">${subj.map((s, i) => `${inp("test.subj." + i + ".n", "Fan nomi, masalan: Mathematics")}<select class="in" data-k="test.subj.${i}.g">${opt(GRADES, s.g, "Baho")}</select>`).join("")}</div>
+          <button class="kb-btn sm" data-addsubj style="margin-top:10px">⊕ Fan qo'shish</button></div>`;
+      } else if (T) {
+        parts = `<div class="w3"><span class="l" style="font-size:13.5px;font-weight:600;color:#555">Bo'limlar bo'yicha ballar<em style="color:#e11d48;font-style:normal;margin-left:3px">*</em></span>
+          <div class="kb-parts" style="margin-top:8px">${T.parts.map((p, i) => `<input class="in" value="${E(p[0])}" disabled>${inp("test.parts." + i, p[1] + "–" + p[2], "number", `min="${p[1]}" max="${p[2]}"`)}`).join("")}</div></div>`;
+      }
+      const sat = satTotal();
+      return `<div class="kb-card"><h3>Test sinovidan ozod etish uchun xalqaro sertifikat ${badge("test")}</h3><p class="lead">Agar sizda shunday sertifikat bo'lsa, EYUF test sinovidan ozod bo'lishingiz mumkin.</p>${revBox("test")}
+        <div class="kb-f">${L("Sizda test sinovidan ozod etuvchi xalqaro sertifikat bormi?", 1, radios("test.has", [["ha", "Ha"], ["yoq", "Yo'q"]]), "w3")}</div>
+        ${x.has === "ha" ? `<div class="kb-rules" style="margin-top:14px">Bunda: SAT da 1300 dan past, GRE va GMAT da 75 (percentile) dan past, Cambridge A-level da A* va A dan boshqa baholar qabul qilinmaydi.</div>
+        <div class="kb-f">
+          ${L("Sertifikat turini tanlang", 1, sel("test.type", Object.keys(TESTS), true))}
+          ${L("Sertifikat identifikatsiya raqami", 1, inp("test.id", ""))}
+          ${L("Sertifikat berilgan sanasi", 1, inp("test.date", "", "date"))}
+          ${T && T.sum ? L(`Umumiy ball (SAT)`, 1, `<input class="in" id="kbSat" value="${sat || ""}" placeholder="Avtomatik hisoblanadi" disabled><span class="note">Matematika va Ingliz tili ballari yig'indisi (400–1600)</span>`) : ""}
+          ${T && T.pct ? L(`Umumiy percentile (${E(x.type)})`, 1, inp("test.pct", "0–99", "number", 'min="0" max="99"') + (x.type === "GMAT" ? inp("test.total", "Umumiy ball (205–805)", "number") : inp("test.total", "Umumiy ball (ixtiyoriy)", "number"))) : ""}
+          ${fileBox("test.cert", "Sertifikatni yuklang", 1)}
+          ${parts}
+        </div><div id="kbTW" style="margin-top:14px">${testWarn()}</div>` : x.has === "yoq" ? `<p class="note" style="margin-top:12px">Unda EYUF test sinovini topshirasiz. Checklistdagi "Test sinovi" muddatini belgilab qo'ying.</p>` : ""}
+        ${foot("test")}</div>`;
+    }
+    function vEssay() {
+      const t = get("essay.text") || "";
+      return `<div class="kb-card"><h3>Esse ${badge("essay")}</h3><p class="lead">EYUF arizasidagi esseni shu yerda yozing va saqlang. Matn avtomatik saqlanadi, o'qituvchingiz o'qib izoh qoldiradi.</p>${revBox("essay")}
+        <div class="kb-tips"><div><b>1. Kirish</b>Esda qoladigan boshlanish: shaxsiy voqea yoki fikr.</div><div><b>2. Tajriba</b>Yutuqlar, loyihalar, aniq raqamlar.</div><div><b>3. Nega shu soha va universitet</b>Dastur, kurslar, mamlakat tajribasi.</div><div><b>4. Vatanga foyda</b>Qaytib qanday muammoni hal qilasiz.</div></div>
+        <textarea class="kb-es" data-k="essay.text" placeholder="Esseingizni shu yerga yozing…" spellcheck="true">${E(t)}</textarea>
+        <div class="kb-es-bar"><span><b id="kbW">${words(t)}</b> so'z</span><span><b id="kbC">${t.length}</b> belgi</span><span><b id="kbP">${t.split(/\n\s*\n/).filter((x) => x.trim()).length}</b> xatboshi</span>
+          <span style="flex:1"></span><button class="kb-btn sm" data-dl>⤓ .txt yuklab olish</button></div>${foot("essay")}</div>`;
+    }
+    function satTotal() { const x = D.test || {}, T = TESTS[x.type]; return T && T.sum ? T.parts.reduce((a, _, i) => a + (+((x.parts || {})[i]) || 0), 0) : 0; }
+    function testWarn() {
+      const x = D.test || {}, T = TESTS[x.type]; if (!T) return "";
+      if (T.alevel) { const bad = (x.subj || []).filter((s) => s.g && !["A*", "A"].includes(s.g));
+        return bad.length ? `<p class="warn">A-level'da A* va A dan boshqa baholar qabul qilinmaydi: ${bad.map((s) => E(s.n || "fan") + " (" + E(s.g) + ")").join(", ")}.</p>` : ""; }
+      const s = satTotal(); if (T.sum && s && s < T.min) return `<p class="warn">SAT umumiy bali ${s}: 1300 dan past ball qabul qilinmaydi.</p>`;
+      if (T.pct && x.pct !== undefined && x.pct !== "" && +x.pct < 75) return `<p class="warn">${E(x.type)} da 75 percentile'dan past natija qabul qilinmaydi.</p>`;
+      return "";
+    }
+    function liveUpdate(k) {
+      if (k.startsWith("test.")) { const w = el.querySelector("#kbTW"); if (w) w.innerHTML = testWarn(); const st = el.querySelector("#kbSat"); if (st) st.value = satTotal() || ""; }
+      const m = k.match(/^unis\.(\d+)\.(fee|grant)/); if (m) { const g = el.querySelector("#kbGp" + m[1]); if (g) g.innerHTML = grantPct(D.unis[+m[1]]); }
+    }
+    const VIEWS = { umumiy: vUmumiy, chk: vChk, uni: vUni, lang: vLang, hudud: vHudud, edu: vEdu, test: vTest, essay: vEssay };
+
+    function paint() {
+      if (!loaded) { el.innerHTML = `<div class="kb-in"><div class="kb-top"><a class="bk" href="${back}"><i>←</i>Orqaga</a></div><div class="kb-load">Kabinet yuklanmoqda…</div></div>`; return; }
+      const u = EYUF.user, first = (u.name || u.login).split(/\s+/)[0], y = el.scrollTop;
+      el.innerHTML = `<div class="kb-in"><div class="kb-top"><a class="bk" href="${back}"><i>←</i>Orqaga</a><span class="kb-save">Saqlangan</span></div>
+        <h2>Kabinetim. <span>${E(first)}, hujjatlaringiz shu yerda.</span></h2>
+        <p class="kb-sub">EYUF ariza formasini avval shu yerda tayyorlang: o'qituvchingiz har bir bo'limni tekshirib beradi, keyin rasmiy portalga ishonch bilan kiritasiz.</p>
+        <div class="kb-grid"><nav class="kb-nav">${SECS.map((s) => { const st = s.k === "umumiy" || s.k === "chk" ? "" : secStatus(s.k);
+          return `<button class="${s.k === cur ? "on" : ""}" data-go="${s.k}"><span class="ic">${s.ic}</span><span>${s.t}</span>${s.k === "umumiy" || s.k === "chk" ? "<span></span>" : `<span class="kb-dot ${st}" title="${BADGE[st]}"></span>`}</button>`; }).join("")}</nav>
+        <div class="kb-main">${VIEWS[cur]()}</div></div></div>`;
+      if (dirty) setState("wait", "Saqlanmoqda…");
+      el.scrollTop = y;
+    }
+    function refreshNav() { el.querySelectorAll(".kb-nav button").forEach((b) => { const d = b.querySelector(".kb-dot"); if (d) { const st = secStatus(b.dataset.go); d.className = "kb-dot " + st; d.title = BADGE[st]; } }); }
+
+    // ---------- hodisalar ----------
+    el.addEventListener("input", (e) => {
+      const t = e.target, k = t.dataset.k; if (!k) return;
+      if (t.type === "radio") return;
+      set(k, t.value); touch(itemOf(k)); schedule();
+      liveUpdate(k);
+      if (k === "essay.text") { const v = t.value; el.querySelector("#kbW").textContent = words(v); el.querySelector("#kbC").textContent = v.length; el.querySelector("#kbP").textContent = v.split(/\n\s*\n/).filter((x) => x.trim()).length; }
+      refreshNav();
+    });
+    el.addEventListener("change", (e) => {
+      const t = e.target;
+      if (t.dataset.k && (t.type === "radio" || t.hasAttribute("data-r"))) {
+        set(t.dataset.k, t.value); touch(itemOf(t.dataset.k));
+        if (/^unis\.\d+\.area$/.test(t.dataset.k)) set(t.dataset.k.replace("area", "field"), "");
+        if (t.dataset.k === "test.type") { D.test.parts = {}; D.test.pct = ""; D.test.total = ""; }
+        schedule(); paint(); return;
+      }
+      if (t.dataset.chk) { const k = t.dataset.chk; if (k[0] === "x") D.chkx[+k.slice(1)].done = t.checked; else { D.chk = D.chk || {}; D.chk[k] = { ...(D.chk[k] || {}), done: t.checked }; } schedule(); paint(); return; }
+      if (t.dataset.due) { const k = t.dataset.due; if (k[0] === "x") D.chkx[+k.slice(1)].due = t.value; else { D.chk = D.chk || {}; D.chk[k] = { ...(D.chk[k] || {}), due: t.value }; } schedule(); return; }
+      if (t.dataset.up) upload(t);
+    });
+    el.addEventListener("click", async (e) => {
+      const b = e.target.closest("[data-go],[data-view],[data-delf],[data-ready],[data-unready],[data-adduni],[data-deluni],[data-main],[data-addc],[data-delc],[data-addsubj],[data-dl]"); if (!b) return;
+      e.preventDefault();
+      if (b.dataset.go) { cur = b.dataset.go; paint(); el.scrollTop = 0; return; }
+      if (b.dataset.view) return view(+b.dataset.view);
+      if (b.dataset.delf) {
+        if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "O'chirilsinmi?"; return; }
+        try { const f = FILES.find((x) => x.id === +b.dataset.delf); await api("/cabinet/files/" + b.dataset.delf, { method: "DELETE" }); FILES = FILES.filter((x) => x.id !== +b.dataset.delf);
+          if (f) { touch(f.slot.split(".").slice(0, f.slot.startsWith("uni.") ? 2 : 1).join(".")); schedule(); } paint(); toast("Fayl o'chirildi"); } catch (er) { toast(er.message); }
+        return;
+      }
+      if (b.dataset.ready) { D._ready = D._ready || {}; const it = b.dataset.ready;
+        if (pct(it) < 1 && b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = `Hali ${Math.round(pct(it) * 100)}% to'ldirilgan. Baribir yuborilsinmi?`; return; }
+        D._ready[it] = Math.max(Date.now(), ((D._t || {})[it] || 0)); schedule(); paint(); toast("Tekshirishga yuborildi. O'qituvchi javobi shu yerda ko'rinadi."); return; }
+      if (b.dataset.unready) { delete D._ready[b.dataset.unready]; schedule(); paint(); return; }
+      if (b.hasAttribute("data-adduni")) { const id = Math.max(-1, ...D.unis.map((u) => u.id)) + 1; if (id > 99) return; D.unis.push({ id, feeCur: "GBP", grantCur: "GBP" }); schedule(); paint(); return; }
+      if (b.dataset.deluni) {
+        if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Rostdan o'chirilsinmi? Fayllari ham o'chadi"; return; }
+        const u = D.unis[+b.dataset.deluni], fs = FILES.filter((f) => f.slot.startsWith("uni." + u.id + "."));
+        try { for (const f of fs) await api("/cabinet/files/" + f.id, { method: "DELETE" }); } catch (er) { toast(er.message); return; }
+        FILES = FILES.filter((f) => !fs.includes(f)); D.unis.splice(+b.dataset.deluni, 1); if (!D.unis.some((x) => x.main)) D.unis[0].main = true;
+        if (D._ready) delete D._ready["uni." + u.id]; schedule(); paint(); return;
+      }
+      if (b.dataset.main) { D.unis.forEach((u, i) => u.main = i === +b.dataset.main); const m = D.unis.splice(+b.dataset.main, 1)[0]; D.unis.unshift(m); schedule(); paint(); return; }
+      if (b.hasAttribute("data-addc")) { const i = el.querySelector("#kbNewChk"), v = i.value.trim(); if (!v) return i.focus(); D.chkx = D.chkx || []; if (D.chkx.length >= 30) return toast("Ko'pi bilan 30 ta band."); D.chkx.push({ t: v, done: false, due: "" }); schedule(); paint(); setTimeout(() => el.querySelector("#kbNewChk").focus(), 0); return; }
+      if (b.dataset.delc) { D.chkx.splice(+b.dataset.delc, 1); schedule(); paint(); return; }
+      if (b.hasAttribute("data-addsubj")) { D.test.subj.push({}); if (D.test.subj.length > 8) D.test.subj.length = 8; paint(); return; }
+      if (b.hasAttribute("data-dl")) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([get("essay.text") || ""], { type: "text/plain;charset=utf-8" })); a.download = "esse.txt"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+    });
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.id === "kbNewChk") { e.preventDefault(); el.querySelector("[data-addc]").click(); } });
+
+    async function upload(input) {
+      const f = input.files[0], slot = input.dataset.up; if (!f) return;
+      if (f.size > 5 * 1024 * 1024) { toast("Fayl 5 MB dan katta. Kichikroq qilib yuklang."); input.value = ""; return; }
+      if (!/\.(pdf|jpe?g|png|docx?)$/i.test(f.name)) { toast("Faqat PDF, JPG, PNG yoki Word fayl."); input.value = ""; return; }
+      const box = input.closest(".kb-up"); box.querySelector("span").textContent = "Yuklanmoqda…"; input.disabled = true;
+      try {
+        const r = await api(`/cabinet/files?slot=${encodeURIComponent(slot)}&name=${encodeURIComponent(f.name)}${input.hasAttribute("data-multi") ? "&multi=1" : ""}`, { method: "POST", raw: f, type: f.type || "application/octet-stream" });
+        if (!input.hasAttribute("data-multi")) FILES = FILES.filter((x) => x.slot !== slot);
+        FILES.push(r.file); touch(slot.split(".").slice(0, slot.startsWith("uni.") ? 2 : 1).join(".")); schedule(); paint(); toast("Fayl yuklandi");
+      } catch (er) { toast(er.message); box.querySelector("span").textContent = er.message; input.disabled = false; input.value = ""; }
+    }
+    async function view(id) {
+      const f = FILES.find((x) => x.id === id), w = window.open("", "_blank");
+      try { const b = await api("/cabinet/files/" + id, { blob: true }); const u = URL.createObjectURL(b);
+        if (w) w.location.href = u; else { const a = document.createElement("a"); a.href = u; a.download = f ? f.name : "fayl"; a.click(); }
+        setTimeout(() => URL.revokeObjectURL(u), 60000);
+      } catch (er) { if (w) w.close(); toast(er.message); }
+    }
+
+    async function load() {
+      if (loading) return; loading = true;
+      try { const r = await api("/cabinet"); D = r.data || {}; FILES = r.files || []; REV = r.review || {}; loaded = true; }
+      catch (e) { el.innerHTML = `<div class="kb-in"><div class="kb-top"><a class="bk" href="${back}"><i>←</i>Orqaga</a></div><div class="kb-load">${E(e.message)}<br><br><button class="kb-btn" onclick="location.reload()">Qayta urinish</button></div></div>`; loading = false; return; }
+      loading = false; if (location.hash.startsWith("#kabinet")) paint();
+    }
+    function route() {
+      const on = location.hash.startsWith("#kabinet");
+      if (on) {
+        const sub = location.hash.split("/")[1]; if (sub && VIEWS[sub]) cur = sub;
+        el.hidden = false; paint(); el.scrollTop = 0; requestAnimationFrame(() => el.classList.add("on")); document.documentElement.style.overflow = "hidden";
+        if (!loaded) load(); else if (!dirty) api("/cabinet").then((r) => { REV = r.review || {}; FILES = r.files || []; if (!dirty && location.hash.startsWith("#kabinet") && !el.contains(document.activeElement)) paint(); }).catch(() => {});
+      } else if (!el.hidden) { if (dirty) { clearTimeout(saveT); save(); } el.classList.remove("on"); document.documentElement.style.overflow = ""; setTimeout(() => { if (!location.hash.startsWith("#kabinet")) el.hidden = true; }, 260); }
+    }
+    addEventListener("hashchange", (e) => { if (location.hash.startsWith("#kabinet") && e.oldURL) { const h = new URL(e.oldURL).hash; if (h && !h.startsWith("#kabinet")) back = h; } route(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && location.hash.startsWith("#kabinet") && !/INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName)) location.hash = back; });
+    // akkaunt menyusiga havola (gate.html dagi menyu)
+    function addLink() { const m = document.querySelector(".gz-menu"); if (!m) return setTimeout(addLink, 300); if (m.querySelector(".gz-kab")) return;
+      const a = document.createElement("a"); a.className = "gz-stat gz-kab"; a.href = "#kabinet"; a.textContent = "📁 Kabinetim"; a.onclick = () => { m.hidden = true; };
+      const st = m.querySelector(".gz-stat"); st ? st.after(a) : m.prepend(a); }
+    addLink();
+    route();
+  });
+  </script>
+  <!-- === /KABINET === -->
+
 </body>
 </html>
