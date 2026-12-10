@@ -5593,28 +5593,32 @@
   /* 5) oq kartochka ichidagi kulrang belgilar sovuq tusga */
   .panel-chip, .panel-chip.amber, .panel-chip.blue, .q-tag-capsule, .q-tag-capsule.amber, .q-tag-capsule.blue, .q-chevron-icon, .sx-ico, .mm-c .fq { background:#eef1f6; }
 
-  /* ===== TUNGI REJIM (html.dk body ... avtomatik qoidalardan ustun) =====
-     3 qavat: fon (deyarli qora) < yon menyu < kartochkalar (eng yorug'), har birida aniq chegara */
-  html.dk body { background-color:#05070a; background-image:radial-gradient(#1d2330 1px, transparent 1.2px); }
-  html.dk body :is(.ms, .kb, .rs) { background-color:#05070a; background-image:radial-gradient(#1d2330 1px, transparent 1.2px); }
-  html.dk body .dz-side { background:#11141b; border-right:1px solid #2f3746; box-shadow:8px 0 32px -12px rgba(0,0,0,.9); }
-  html.dk body .dz-foot { background:#0d1016; border-top:1px solid #272e3b; }
-  html.dk body .dz-i .dz-ic { border-color:#323a49; background:#1a1f29; }
-  html.dk body .dz-col { border-color:#323a49; background:#1a1f29; }
+  /* ===== TUNGI REJIM: palitra o'zgaruvchilarda (--kx-*), qoidalar pastda ===== */
+  html.dk { --kx-bg:#0a1430; --kx-dot:#1c2b55; --kx-side:#0f1c3f; --kx-side-b:#24376a; --kx-foot:#0c1736; --kx-card:#162650; --kx-card-b:#2b4180; --kx-hover-b:#4762b0; --kx-in:#1e3163; --kx-in-b:#2f4785; }
+  html.dk:root body { background-color:var(--kx-bg); background-image:radial-gradient(var(--kx-dot) 1px, transparent 1.2px); }
+  html.dk body :is(.ms, .kb, .rs) { background-color:var(--kx-bg); background-image:radial-gradient(var(--kx-dot) 1px, transparent 1.2px); }
+  html.dk body .dz-side { background:var(--kx-side); border-right:1px solid var(--kx-side-b); box-shadow:8px 0 32px -12px rgba(0,0,0,.6); }
+  html.dk body .dz-foot { background:var(--kx-foot); border-top:1px solid var(--kx-side-b); }
+  html.dk body :is(.dz-i .dz-ic, .dz-col) { border-color:var(--kx-card-b); background:var(--kx-card); }
   html.dk body :is(.panel-card, .q-card-item, .sx-card, .lk-c, .mm-c, .mm-me .card, .ms-k, .ms-box, .kb-nav, .kb-card, .kb-k, .rs-card, .rs-k, .rs-t, .kt-cv):not(.big):not(.blue):not(.dark) {
-    background-color:#1d2331; border:1px solid #3b4558; box-shadow:0 1px 0 rgba(255,255,255,.04) inset, 0 14px 32px -14px rgba(0,0,0,.9);
+    background-color:var(--kx-card); border:1px solid var(--kx-card-b); box-shadow:0 1px 0 rgba(255,255,255,.05) inset, 0 14px 32px -14px rgba(0,0,0,.7);
   }
-  html.dk body .kt-cv img { background:#1d2331; }
-  html.dk body :is(.q-card-item, .sx-card, .lk-c, .mm-c, .rs-t):hover, html.dk body .kt-b:hover .kt-cv { border-color:#4a5468; }
+  html.dk body .kt-cv img { background:var(--kx-card); }
+  html.dk body :is(.q-card-item, .sx-card, .lk-c, .mm-c, .rs-t):hover, html.dk body .kt-b:hover .kt-cv { border-color:var(--kx-hover-b); }
   html.dk body :is(.mm-c.blue, .mm-c.dark, .ms-k.big, .kb-k.big, .rs-k.big) { border-color:transparent; }
-  html.dk body .mm-stats div { background:#1d2331; border:1px solid #3b4558; box-shadow:0 10px 24px -12px rgba(0,0,0,.9); }
-  html.dk body :is(.kt-chips button, .lk-chips button, .sx-cats button, .tab-pill, .sx-seg, .sx-back, .ms-top a, .kb-top a.bk, .rs-top a.bk, .btn-learned) { background-color:#1d2331; border:1px solid #3d475a; box-shadow:none; }
-  html.dk body :is(.kt-chips button, .lk-chips button, .sx-cats button, .tab-pill):hover { border-color:#56617a; }
+  html.dk body .mm-stats div { background:var(--kx-card); border:1px solid var(--kx-card-b); box-shadow:0 10px 24px -12px rgba(0,0,0,.7); }
+  html.dk body :is(.kt-chips button, .lk-chips button, .sx-cats button, .tab-pill, .sx-seg, .sx-back, .ms-top a, .kb-top a.bk, .rs-top a.bk, .btn-learned) { background-color:var(--kx-card); border:1px solid var(--kx-card-b); box-shadow:none; }
+  html.dk body :is(.kt-chips button, .lk-chips button, .sx-cats button, .tab-pill):hover { border-color:var(--kx-hover-b); }
   html.dk body :is(.lk-chips button.on, .kt-chips button.on) { background:#ededed; color:#0d0d0d; border-color:#ededed; }
   html.dk body .sx-cats button.on { background:var(--blue); border-color:var(--blue); }
-  html.dk body :is(.panel-chip, .q-tag-capsule, .q-chevron-icon, .sx-ico, .mm-c .fq) { background:#252b37; }
-  html.dk body .kb-sec { background:#232937; border:1px solid #3d475a; }
-  html.dk body .kb-sec:hover { background:#2a3144; }
+  html.dk body :is(.panel-chip, .q-tag-capsule, .q-chevron-icon, .sx-ico, .mm-c .fq) { background:var(--kx-in); }
+  html.dk body .kb-sec { background:var(--kx-in); border:1px solid var(--kx-in-b); }
+  html.dk body .kb-sec:hover { background:var(--kx-in-b); }
+  /* qolgan kulrang joylar ham palitraga moslanadi */
+  html.dk body .mx-pill { background:rgba(22,38,80,.78); border:1px solid var(--kx-card-b); }
+  html.dk body :is(.lk-tokt, .kb-nav button.on) { background:var(--kx-in); border:1px solid var(--kx-card-b); color:#fff; }
+  html.dk body .lk-th { background-color:var(--kx-in); }
+  html.dk body .dz-side .dz-g { color:#8ea3d6; }
 </style>
 <!-- DARK -->
 <style id="dkAuto">
