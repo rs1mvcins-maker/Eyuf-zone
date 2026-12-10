@@ -4806,7 +4806,7 @@ return Promise.resolve(new Response(JSON.stringify(b),{status:200,headers:{'Cont
     .kt-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:18px 16px; }
     .kt-b { position:relative; display:flex; flex-direction:column; gap:4px; border:none; background:none; padding:0; font:inherit; color:inherit; text-align:left; cursor:pointer; }
     .kt-cv { position:relative; display:grid; place-items:center; aspect-ratio:3/4; border-radius:20px; background:#fff; overflow:hidden; padding:14px; margin-bottom:8px; transition:transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s; }
-    .kt-cv img { position:relative; z-index:1; width:100%; height:100%; object-fit:contain; }
+    .kt-cv img { position:absolute; z-index:1; inset:0; width:100%; height:100%; padding:14px; box-sizing:border-box; background:#fff; object-fit:contain; }
     .kt-fb { position:absolute; inset:14px 22%; border-radius:4px 8px 8px 4px; background:linear-gradient(135deg,var(--blue,#1020ff),#0d0d0d); color:#fff; display:flex; flex-direction:column; justify-content:space-between; padding:12px; box-shadow:inset 5px 0 0 rgba(255,255,255,.18); }
     .kt-fb b { font-size:14px; line-height:1.2; font-weight:600; overflow-wrap:anywhere; } .kt-fb small { font-size:11px; opacity:.75; }
     .kt-b:hover .kt-cv { transform:translateY(-4px); box-shadow:0 22px 40px -24px rgba(16,32,255,.5); }
@@ -4816,7 +4816,7 @@ return Promise.resolve(new Response(JSON.stringify(b),{status:200,headers:{'Cont
     .kt-ov { position:fixed; inset:0; z-index:210; background:rgba(8,8,12,.6); display:none; align-items:flex-start; justify-content:center; overflow-y:auto; padding:6vh 16px 40px; }
     .kt-ov.on { display:flex; }
     .kt-card { position:relative; width:min(980px,100%); background:#fff; color:#0d0d0d; border-radius:28px; padding:34px; display:grid; grid-template-columns:minmax(220px,340px) 1fr; gap:34px; }
-    .kt-card .kt-cv { margin:0; background:#f4f5f8; border-radius:22px; }
+    .kt-card .kt-cv { margin:0; border-radius:22px; border:1px solid #eee; }
     .kt-x { position:absolute; top:14px; right:14px; width:40px; height:40px; border-radius:50%; border:none; background:#f1f1f1; font-size:16px; cursor:pointer; }
     .kt-cat { font-size:13px; font-weight:600; color:var(--blue,#1020ff); }
     .kt-r h3 { font-size:clamp(26px,3vw,38px); letter-spacing:-.045em; line-height:1.05; font-weight:600; margin:6px 0 8px; }
@@ -4944,7 +4944,7 @@ return Promise.resolve(new Response(JSON.stringify(b),{status:200,headers:{'Cont
       let f = "";
       const cover = (b, i) => `<span class="kt-cv"><span class="kt-fb"><b>${E(b.t)}</b><small>${E(b.a || "")}</small></span>${ok(b.c) ? `<img src="${E(b.c)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</span>`;
       const tile = (b) => { const i = books.indexOf(b); return `<button type="button" class="kt-b" data-i="${i}">${cover(b)}${ok(b.f) ? `<i class="kt-free">Bepul</i>` : ""}<b>${E(b.t)}</b><small>${E(b.a || "")}</small></button>`; };
-      kt.innerHTML = `<div class="kt-in"><h2>Kitoblar. <span>Suhbatga tayyorlanayotganlar uchun tanlangan kitoblar: muloqot, nutq, fikrlash va Vatan haqida.</span></h2>
+      kt.innerHTML = `<div class="kt-in"><h2>Kitoblar. <span>Suhbatga tayyorgarlik uchun tanlangan kitoblar.</span></h2>
         <div class="kt-chips"></div><div class="kt-body"></div></div>`;
       const chipsK = kt.querySelector(".kt-chips"), body = kt.querySelector(".kt-body");
       function paintK() {
@@ -6323,13 +6323,14 @@ html.dk .kt-chips button.on{background:#242831;color:#fff}
 html.dk .kt-sh h3 small{color:#848484}
 html.dk .kt-b{border:none;background:none;color:inherit}
 html.dk .kt-cv{border-radius:20px;background:#181b22}
+html.dk .kt-cv img{background:#181b22}
 html.dk .kt-fb{border-radius:4px 8px 8px 4px;background:linear-gradient(135deg,#1020ff,#242831);color:#fff;box-shadow:inset 5px 0 0 rgba(255,255,255,.18)}
 html.dk .kt-b:hover .kt-cv{box-shadow:0 22px 40px -24px rgba(16,32,255,.5)}
 html.dk .kt-b > small{color:#a4a4a4}
 html.dk .kt-free{color:#fff;background:#0a8a4a;border-radius:99px}
 html.dk .kt-ov{background:rgba(8,8,12,.6)}
 html.dk .kt-card{background:#181b22;color:#ededed;border-radius:28px}
-html.dk .kt-card .kt-cv{background:#202432;border-radius:22px}
+html.dk .kt-card .kt-cv{border-radius:22px;border:1px solid #303540}
 html.dk .kt-x{border-radius:50%;border:none;background:#0d0f14}
 html.dk .kt-cat{color:#5c67ff}
 html.dk .kt-au{color:#c9c9c9}
