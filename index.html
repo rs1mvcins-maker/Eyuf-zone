@@ -3632,7 +3632,7 @@
       const { c: x, w, h } = cv._g, cell = cv._cell; x.clearRect(0, 0, w, h);
       for (const q of cv._cells) {
         const d = u - q.t; // d<0: hali yopiq; 0..0.12: ko'k chaqnaydi; keyin ochiq
-        if (d < 0) { x.fillStyle = bgDark; x.fillRect(q.x * cell, q.y * cell, cell + .5, cell + .5); }
+        if (d < 0) { x.fillStyle = cv._bg || (cv._bg = getComputedStyle(c).backgroundColor || bgDark); x.fillRect(q.x * cell, q.y * cell, cell + .5, cell + .5); }
         else if (d < .12 && q.b) { x.fillStyle = `rgba(30,50,255,${1 - d / .12})`; x.fillRect(q.x * cell + 2, q.y * cell + 2, cell - 4, cell - 4); }
       }
     }
@@ -5558,6 +5558,88 @@
   <!-- === /DASHBOARD === -->
 
 
+<!-- === QANDAY ISHLAYDI sahifasi tuzatishlari (haqida/haqida.html, nav.html dan keyin) === -->
+<style id="hqFix" data-nodk>
+  /* kartochkalar bosiladigan: har biri o'z bo'limiga olib boradi */
+  #haqida .mx-card.hq-go { cursor:pointer; }
+  #haqida .mx-card.hq-go:focus-visible { outline:3px solid #1020ff; outline-offset:4px; }
+  .hq-open { margin-top:auto; align-self:flex-start; display:inline-flex; align-items:center; gap:8px; padding:9px 16px; border-radius:99px;
+    font-size:14.5px; font-weight:600; letter-spacing:-.01em; color:#fff; white-space:nowrap; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16);
+    transition:background .2s, border-color .2s, transform .2s; }
+  .hq-open i { font-style:normal; transition:transform .2s; }
+  #haqida .mx-card.hq-go:hover .hq-open { background:#1020ff; border-color:#1020ff; }
+  #haqida .mx-card.hq-go:hover .hq-open i { transform:translateX(4px); }
+  #haqida .mx-card .mx-icon + .hq-open { margin-top:4px; }
+  #haqida .mx-card.big .hq-open { margin-top:0; }
+  /* oxirida: qayerdan boshlash */
+  .hq-cta { display:none; }
+  body.dz[data-pg="haqida"] .hq-cta { display:block; }
+  .hq-cta { background:var(--dark,#111); color:#fff; padding:90px max(4vw,16px) 110px; border-top:1px solid #222; }
+  .hq-cta h2 { font-size:clamp(30px,3.6vw,52px); line-height:1.05; letter-spacing:-.05em; font-weight:600; max-width:900px; }
+  .hq-cta h2 span { color:#8a8a8a; }
+  .hq-cta-row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin-top:44px; }
+  .hq-cta a { display:flex; flex-direction:column; gap:6px; padding:26px 26px 24px; border-radius:26px; background:var(--card,#1b1b1b); color:#fff; text-decoration:none;
+    border:1px solid transparent; transition:transform .25s, border-color .25s, box-shadow .25s; }
+  .hq-cta a b { font-size:21px; letter-spacing:-.03em; font-weight:600; }
+  .hq-cta a small { color:#9a9a9a; font-size:15px; line-height:1.45; }
+  .hq-cta a em { margin-top:12px; font-style:normal; font-weight:600; color:#7b86ff; }
+  .hq-cta a:hover { transform:translateY(-4px); border-color:#1020ff; box-shadow:0 24px 50px -28px rgba(16,32,255,.7); }
+  @media (max-width:900px) { .hq-cta-row { grid-template-columns:1fr; } .hq-cta { padding:70px 16px 130px; } }
+  /* qadamlar bo'limi: oxiridagi bo'sh "parda" (keyingi bo'lim yo'q) olib tashlanadi */
+  body.dz[data-pg="haqida"] .mx-steps.fx-on { height:calc(100vh + 4.2 * 70vh); height:calc(100svh + 4.2 * 70svh); }
+  body.dz[data-pg="haqida"] .fx-exit { display:none; }
+  /* yon menyu: past ekranda ham "Bosh panel" ko'rinib tursin */
+  @media (min-width:900px) and (max-height:1040px) {
+    .dz-list .dz-i { margin:1px 0; padding-top:5px; padding-bottom:5px; }
+    .dz-list .dz-g { margin:10px 8px 4px; }
+  }
+  /* tungi rejim: bo'lim foni sahifa foni bilan bir xil, kartochkalar ajralib tursin */
+  html.dk body.dz #haqida, html.dk body.dz #jarayon, html.dk body.dz .hq-cta { background-color:var(--kx-bg, #0a0c10); background-image:radial-gradient(var(--kx-dot, #1c2230) 1px, transparent 1.2px); background-size:26px 26px; border-top-color:var(--kx-card-b, #2a303c); }
+  html.dk body.dz #haqida .mx-card, html.dk body.dz .hq-cta a { background:var(--kx-card, #1d2331); border:1px solid var(--kx-card-b, #3b4558); }
+  html.dk body.dz .hq-cta a:hover, html.dk body.dz #haqida .mx-card.hq-go:hover { border-color:#4d5cff; }
+  html.dk .mx-badge span { background:#fff; }
+</style>
+<script>
+(function () {
+  const ready = (fn) => (window.EYUF ? setTimeout(fn, 0) : document.addEventListener("eyuf:ready", () => setTimeout(fn, 0), { once: true }));
+  ready(function () {
+    const sec = document.getElementById("haqida"); if (!sec || sec._hq) return; sec._hq = 1;
+    // 1) kartochkalar: bosilganda tegishli bo'limga o'tadi
+    const seg = (g) => setTimeout(() => { const b = document.querySelector('.sx-seg [data-g="' + g + '"]'); if (b && !b.classList.contains("on")) b.click(); }, 120);
+    const T = [
+      { h: "#savollar", t: "Savollar to'plami", f: () => seg("all") },
+      { h: "#savollar", t: "Sohalar", f: () => seg("mut") },
+      { h: "#savollar", t: "Hududlar", f: () => seg("man") },
+      { h: "#suhbat", t: "Simulyator" },
+      { h: "#natija", t: "Natijam" },
+    ];
+    [...sec.querySelectorAll(".mx-card")].forEach((c, i) => {
+      const x = T[i]; if (!x) return;
+      c.classList.add("hq-go"); c.setAttribute("role", "link"); c.tabIndex = 0;
+      c.setAttribute("aria-label", (c.querySelector("h3") || c).textContent.trim().replace(/\s+/g, " ") + " — " + x.t);
+      const pill = document.createElement("span"); pill.className = "hq-open"; pill.setAttribute("aria-hidden", "true"); pill.innerHTML = x.t + " <i>→</i>";
+      if (c.classList.contains("big")) { const h = c.querySelector("h3"); h ? h.after(pill) : c.appendChild(pill); } else c.appendChild(pill);
+      const go = () => { if (location.hash === x.h) dispatchEvent(new HashChangeEvent("hashchange")); else location.hash = x.h; if (x.f) x.f(); };
+      c.addEventListener("click", (e) => { if (e.target.closest("a,button")) return; go(); });
+      c.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+    });
+    // 2) oxirida: qayerdan boshlash
+    const jar = document.getElementById("jarayon");
+    if (jar && !document.querySelector(".hq-cta")) {
+      const cta = document.createElement("section"); cta.className = "hq-cta"; cta.setAttribute("aria-label", "Qayerdan boshlash");
+      cta.innerHTML = `<h2>Tayyormisiz? <span>Qayerdan boshlashni tanlang.</span></h2><div class="hq-cta-row">
+        <a href="#savollar"><b>Savollar to'plami</b><small>Sohangiz va hududingiz savollari, tayyor javoblar bilan.</small><em>Ochish →</em></a>
+        <a href="#kunlik"><b>Bugungi vazifa</b><small>Har kuni oz-ozdan: rejangiz bo'yicha bugungi savollar.</small><em>Boshlash →</em></a>
+        <a href="#suhbat"><b>Suhbat simulyatori</b><small>Tasodifiy savol va 2 daqiqa: xuddi haqiqiy suhbatdagidek.</small><em>Sinab ko'rish →</em></a></div>`;
+      jar.after(cta);
+    }
+    // 3) bayonot (so'zma-so'z yonadigan sarlavha) sahifa ochilganda darhol yangilansin
+    const kick = () => requestAnimationFrame(() => requestAnimationFrame(() => { dispatchEvent(new Event("scroll")); dispatchEvent(new Event("resize")); }));
+    addEventListener("hashchange", kick); kick();
+  });
+})();
+</script>
+<!-- === /QANDAY ISHLAYDI === -->
 <!-- RANG: fon, yon menyu va kartochkalar bir-biridan aniq ajralib turishi uchun (kunduzgi va tungi rejim). dark.py bu blokka tegmaydi (data-nodk). -->
 <style id="rangKx" data-nodk>
   /* ===== KUNDUZGI REJIM ===== */
