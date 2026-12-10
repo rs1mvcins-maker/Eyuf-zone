@@ -5557,6 +5557,7 @@
   </script>
   <!-- === /DASHBOARD === -->
 
+
 <!-- RANG: fon, yon menyu va kartochkalar bir-biridan aniq ajralib turishi uchun (kunduzgi va tungi rejim). dark.py bu blokka tegmaydi (data-nodk). -->
 <style id="rangKx" data-nodk>
   /* ===== KUNDUZGI REJIM ===== */
@@ -5572,7 +5573,7 @@
 
   /* 3) oq kartochkalar: ingichka chegara + yumshoq soya */
   .panel-card, .q-card-item, .sx-card, .lk-c, .mm-c, .mm-me .card,
-  .ms-k, .ms-box, .kb-nav, .kb-card, .kb-k, .rs-card, .rs-k, .rs-t {
+  .ms-k, .ms-box, .kb-nav, .kb-card, .kb-k, .rs-card, .rs-k, .rs-t, .kt-cv {
     border:1px solid #cdd5e3;
     box-shadow:0 1px 2px rgba(15,23,42,.05), 0 14px 30px -14px rgba(15,23,42,.28);
   }
@@ -5581,36 +5582,40 @@
   .mm-stats div { background:#fff; border:1px solid #cdd5e3; box-shadow:0 1px 2px rgba(15,23,42,.05), 0 8px 20px -12px rgba(15,23,42,.16); }
 
   /* 4) pill tugmalar va filtrlar */
-  .lk-chips button, .sx-cats button, .tab-pill, .sx-seg, .sx-back, .ms-top a, .kb-top a.bk, .rs-top a.bk, .btn-learned {
+  .kt-chips button, .lk-chips button, .sx-cats button, .tab-pill, .sx-seg, .sx-back, .ms-top a, .kb-top a.bk, .rs-top a.bk, .btn-learned {
     border:1px solid #c9d1df; box-shadow:0 1px 2px rgba(15,23,42,.05);
   }
   .ms-top a, .kb-top a.bk, .rs-top a.bk { background:#fff; }
   .lk-chips button:hover, .sx-cats button:hover, .tab-pill:hover { border-color:#b9c1d1; }
-  .lk-chips button.on { border-color:#0d0d0d; }
+  .lk-chips button.on, .kt-chips button.on { border-color:#0d0d0d; }
   .sx-cats button.on { border-color:var(--blue); }
 
   /* 5) oq kartochka ichidagi kulrang belgilar sovuq tusga */
   .panel-chip, .panel-chip.amber, .panel-chip.blue, .q-tag-capsule, .q-tag-capsule.amber, .q-tag-capsule.blue, .q-chevron-icon, .sx-ico, .mm-c .fq { background:#eef1f6; }
 
-  /* ===== TUNGI REJIM (html.dk body ... avtomatik qoidalardan ustun) ===== */
-  html.dk body { background-color:#0a0c10; background-image:radial-gradient(#232833 1px, transparent 1.2px); }
-  html.dk body :is(.ms, .kb, .rs) { background-color:#0a0c10; background-image:radial-gradient(#232833 1px, transparent 1.2px); }
-  html.dk body .dz-side { background:#14171e; border-right:1px solid #2a303c; box-shadow:6px 0 28px -14px rgba(0,0,0,.7); }
-  html.dk body .dz-foot { background:#111419; border-top:1px solid #262b36; }
-  html.dk body .dz-i .dz-ic { border-color:#2c323e; background:#1a1e26; }
-  html.dk body :is(.panel-card, .q-card-item, .sx-card, .lk-c, .mm-c, .mm-me .card, .ms-k, .ms-box, .kb-nav, .kb-card, .kb-k, .rs-card, .rs-k, .rs-t) {
-    border:1px solid #2a303c; box-shadow:0 1px 2px rgba(0,0,0,.4), 0 12px 28px -14px rgba(0,0,0,.6);
+  /* ===== TUNGI REJIM (html.dk body ... avtomatik qoidalardan ustun) =====
+     3 qavat: fon (deyarli qora) < yon menyu < kartochkalar (eng yorug'), har birida aniq chegara */
+  html.dk body { background-color:#05070a; background-image:radial-gradient(#1d2330 1px, transparent 1.2px); }
+  html.dk body :is(.ms, .kb, .rs) { background-color:#05070a; background-image:radial-gradient(#1d2330 1px, transparent 1.2px); }
+  html.dk body .dz-side { background:#11141b; border-right:1px solid #2f3746; box-shadow:8px 0 32px -12px rgba(0,0,0,.9); }
+  html.dk body .dz-foot { background:#0d1016; border-top:1px solid #272e3b; }
+  html.dk body .dz-i .dz-ic { border-color:#323a49; background:#1a1f29; }
+  html.dk body .dz-col { border-color:#323a49; background:#1a1f29; }
+  html.dk body :is(.panel-card, .q-card-item, .sx-card, .lk-c, .mm-c, .mm-me .card, .ms-k, .ms-box, .kb-nav, .kb-card, .kb-k, .rs-card, .rs-k, .rs-t, .kt-cv):not(.big):not(.blue):not(.dark) {
+    background-color:#1d2331; border:1px solid #3b4558; box-shadow:0 1px 0 rgba(255,255,255,.04) inset, 0 14px 32px -14px rgba(0,0,0,.9);
   }
-  html.dk body :is(.q-card-item, .sx-card, .lk-c, .mm-c, .rs-t):hover { border-color:#3b4352; }
+  html.dk body .kt-cv img { background:#1d2331; }
+  html.dk body :is(.q-card-item, .sx-card, .lk-c, .mm-c, .rs-t):hover, html.dk body .kt-b:hover .kt-cv { border-color:#4a5468; }
   html.dk body :is(.mm-c.blue, .mm-c.dark, .ms-k.big, .kb-k.big, .rs-k.big) { border-color:transparent; }
-  html.dk body .mm-stats div { background:#181b22; border:1px solid #2a303c; box-shadow:0 8px 20px -12px rgba(0,0,0,.6); }
-  html.dk body :is(.lk-chips button, .sx-cats button, .tab-pill, .sx-seg, .sx-back, .ms-top a, .kb-top a.bk, .rs-top a.bk, .btn-learned) { border:1px solid #2c323e; box-shadow:none; }
-  html.dk body :is(.lk-chips button, .sx-cats button, .tab-pill):hover { border-color:#454d5d; }
-  html.dk body .lk-chips button.on { border-color:#ededed; }
-  html.dk body .sx-cats button.on { border-color:var(--blue); }
-  html.dk body :is(.panel-chip, .q-tag-capsule, .q-chevron-icon, .sx-ico, .mm-c .fq) { background:#232833; }
+  html.dk body .mm-stats div { background:#1d2331; border:1px solid #3b4558; box-shadow:0 10px 24px -12px rgba(0,0,0,.9); }
+  html.dk body :is(.kt-chips button, .lk-chips button, .sx-cats button, .tab-pill, .sx-seg, .sx-back, .ms-top a, .kb-top a.bk, .rs-top a.bk, .btn-learned) { background-color:#1d2331; border:1px solid #3d475a; box-shadow:none; }
+  html.dk body :is(.kt-chips button, .lk-chips button, .sx-cats button, .tab-pill):hover { border-color:#56617a; }
+  html.dk body :is(.lk-chips button.on, .kt-chips button.on) { background:#ededed; color:#0d0d0d; border-color:#ededed; }
+  html.dk body .sx-cats button.on { background:var(--blue); border-color:var(--blue); }
+  html.dk body :is(.panel-chip, .q-tag-capsule, .q-chevron-icon, .sx-ico, .mm-c .fq) { background:#252b37; }
+  html.dk body .kb-sec { background:#232937; border:1px solid #3d475a; }
+  html.dk body .kb-sec:hover { background:#2a3144; }
 </style>
-
 <!-- DARK -->
 <style id="dkAuto">
 html.dk{--primary:#639bf8;--primary-glow:rgba(99,155,248,0.35);--amber:#f9c162;--amber-glow:rgba(249,193,98,0.35)}
